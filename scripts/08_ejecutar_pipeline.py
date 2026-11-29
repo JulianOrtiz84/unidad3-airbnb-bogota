@@ -41,6 +41,7 @@ def main() -> None:
         ("06_grafico_resultados_foro.py", None),
         ("07_generar_informe_foro.py", None),
         ("09_generar_manual_pdf.py", None),
+        ("10_generar_resumen_foro.py", None),
     ]
 
     print(f"\nBase seleccionada: {archivo}")
@@ -52,6 +53,7 @@ def main() -> None:
 
     print("\nProceso completo.")
     print("Informe HTML: informes/U3_Aporte_Foro_Airbnb_Bogota.html")
+    print("Resumen punto por punto: informes/U3_Resumen_Foro_Punto_por_Punto.html")
     print("Manual PDF: output/pdf/Manual_Python_Analisis_Airbnb_Bogota.pdf")
 
 

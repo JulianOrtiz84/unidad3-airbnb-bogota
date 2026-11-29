@@ -50,6 +50,7 @@ El flujo revisa y prepara la base, estima la regresión, evalúa supuestos, comp
 6. `06_grafico_resultados_foro.py`: gráfico de coeficientes e intervalos de confianza.
 7. `07_generar_informe_foro.py`: informe HTML con imágenes incrustadas.
 8. `09_generar_manual_pdf.py`: manual en PDF.
+9. `10_generar_resumen_foro.py`: resumen breve organizado según los cinco requisitos del punto 3.
 
 ## Resultados del análisis actual
 
@@ -65,6 +66,7 @@ Los coeficientes describen asociaciones en los anuncios analizados; no identific
 ## Entregables
 
 - Informe para adjuntar al foro: `informes/U3_Aporte_Foro_Airbnb_Bogota.html` (autónomo, con gráficos incrustados).
+- Resumen punto por punto para el foro: `informes/U3_Resumen_Foro_Punto_por_Punto.html` (autónomo, con gráficos incrustados).
 - Manual de ejecución: `output/pdf/Manual_Python_Analisis_Airbnb_Bogota.pdf`.
 - Gráficos: `figuras/`.
 - Scripts reproducibles y comentados: `scripts/`.
