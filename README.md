@@ -1,0 +1,78 @@
+# Regresión lineal múltiple: anuncios de Airbnb en Bogotá
+
+Proyecto académico para estudiar la asociación entre capacidad, tipo de alojamiento y precio anunciado por noche en Bogotá. El trabajo usa microdatos de anuncios de Inside Airbnb y Python.
+
+## Pregunta
+
+¿Cómo se relacionan la capacidad del alojamiento y el tipo de espacio con el precio anunciado por noche en Bogotá?
+
+## Datos
+
+Se usa la captura de Bogotá del **14 de septiembre de 2026**. Cada registro corresponde a un anuncio. Se requiere el archivo detallado `listings.csv.gz`, disponible en [Inside Airbnb - Bogotá, 14 de septiembre de 2026](https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz). Guárdalo en `data/raw/`.
+
+El archivo original y los archivos de datos procesados están excluidos de Git. Descárgalos localmente para reproducir el análisis; no se incluye la base en este proyecto.
+
+## Preparación
+
+Desde la carpeta raíz del proyecto, instalar los paquetes:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+La estructura esperada es:
+
+```text
+unidad3_airbnb_bogota/
+  data/raw/listings.csv.gz
+  data/processed/       # se crea durante el análisis; ignorada por Git
+  figuras/
+  informes/
+  output/pdf/
+  scripts/
+```
+
+## Ejecutar el análisis completo
+
+Con `listings.csv.gz` dentro de `data/raw/`, ejecutar:
+
+```powershell
+python scripts/08_ejecutar_pipeline.py
+```
+
+El flujo revisa y prepara la base, estima la regresión, evalúa supuestos, compara errores estándar, crea las figuras y genera el informe HTML y el manual PDF. También puede ejecutarse cada etapa por separado:
+
+1. `01_revision_base.py`: dimensiones, campos, formatos y revisión inicial.
+2. `02_preparacion_datos.py`: limpieza del precio, filtros documentados y logaritmo del precio.
+3. `03_regresion_lineal.py`: modelos con precio original y log-precio; errores clásicos y HC3.
+4. `04_diagnosticos_supuestos.py`: residuos, normalidad, heterocedasticidad, VIF, Cook y repetición por anfitrión.
+5. `05_comparar_errores_estandar.py`: errores clásicos, HC3 y agrupados por anfitrión.
+6. `06_grafico_resultados_foro.py`: gráfico de coeficientes e intervalos de confianza.
+7. `07_generar_informe_foro.py`: informe HTML con imágenes incrustadas.
+8. `09_generar_manual_pdf.py`: manual en PDF.
+
+## Resultados del análisis actual
+
+- Anuncios analizados: **18.648** (13.655 alojamientos completos y 4.993 habitaciones privadas).
+- Modelo: `log_price ~ accommodates_num + room_type`.
+- R² ajustado: **0,3158**.
+- Capacidad: asociación estimada de aproximadamente **+12,1 %** por huésped adicional (IC 95 % agrupado por anfitrión: +11,1 % a +13,1 %; p < 0,001).
+- Habitación privada frente a alojamiento completo, a igual capacidad: aproximadamente **−44,1 %** (IC 95 %: −46,6 % a −41,6 %; p < 0,001).
+- Heterocedasticidad y desviaciones de normalidad detectadas; VIF de 1,068; posible agrupación dentro de anfitriones. Por ello se reportan errores estándar agrupados por anfitrión.
+
+Los coeficientes describen asociaciones en los anuncios analizados; no identifican efectos causales. Los precios extremos no se eliminan automáticamente: solo se excluirían con evidencia verificable de que sean datos inválidos.
+
+## Entregables
+
+- Informe para adjuntar al foro: `informes/U3_Aporte_Foro_Airbnb_Bogota.html` (autónomo, con gráficos incrustados).
+- Manual de ejecución: `output/pdf/Manual_Python_Analisis_Airbnb_Bogota.pdf`.
+- Gráficos: `figuras/`.
+- Scripts reproducibles y comentados: `scripts/`.
+
+## Referencias principales
+
+Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources, 50*(2), 317-372. https://doi.org/10.3368/jhr.50.2.317
+
+Inside Airbnb. (2026). *Bogotá, detailed listings, September 14, 2026* [Data set]. https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz
+
+Toader, V., Negrușa, A. L., Bode, O. R., & Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. *Economic Research-Ekonomska Istraživanja, 35*(1), 2493-2509. https://doi.org/10.1080/1331677X.2021.1962380

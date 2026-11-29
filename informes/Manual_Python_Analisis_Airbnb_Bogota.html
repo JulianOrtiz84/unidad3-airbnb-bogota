@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Manual de análisis Airbnb Bogotá en Python</title>
+<style>
+@page { size:A4; margin:18mm 18mm 17mm; }
+* { box-sizing:border-box; }
+body { margin:0; color:#263443; font:10pt/1.48 Arial, sans-serif; }
+h1,h2,h3 { color:#17324d; line-height:1.2; }
+h1 { font-size:23pt; margin:0 0 14pt; }
+h2 { font-size:17pt; border-bottom:1px solid #d9e2ea; padding-bottom:5pt; margin:0 0 12pt; }
+h3 { color:#246a8d; font-size:12pt; margin:13pt 0 5pt; }
+p { margin:5pt 0 8pt; }
+ul,ol { margin:5pt 0 9pt; padding-left:20pt; }
+li { margin:3pt 0; }
+.cover { min-height:250mm; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+.eyebrow { color:#246a8d; text-transform:uppercase; letter-spacing:2pt; font-weight:bold; }
+.sub { color:#5b6b7b; font-size:11pt; }
+.box { background:#f2f6f9; border-left:4px solid #246a8d; padding:10pt 13pt; margin:10pt 0; }
+.code { white-space:pre-wrap; overflow-wrap:anywhere; background:#f3f6f8; border:1px solid #d9e2ea; border-radius:4px; padding:8pt; font:8pt/1.35 Consolas,monospace; }
+.small { color:#5b6b7b; font-size:8.5pt; }
+table { border-collapse:collapse; width:100%; margin:9pt 0; font-size:8.7pt; }
+th { text-align:left; background:#17324d; color:white; padding:6pt; }
+td { border:1px solid #d9e2ea; padding:5pt; vertical-align:top; }
+tr:nth-child(even) td { background:#f6f8fa; }
+.page { page-break-after:always; break-after:page; }
+.last { page-break-after:auto; break-after:auto; }
+a { color:#145f91; overflow-wrap:anywhere; }
+@media screen { body { max-width:850px; margin:24px auto; padding:40px 56px; box-shadow:0 3px 24px #17324d22; } .page { margin-bottom:35px; } }
+</style></head><body>
+<section class="cover page">
+<div class="eyebrow">Manual paso a paso</div>
+<h1>Análisis de precios de Airbnb en Bogotá con Python</h1>
+<p class="sub">Regresión lineal múltiple, interpretación y evaluación de supuestos</p>
+<p>Maestría en Analítica de Datos<br>Inferencia y Regresión<br>Institución Universitaria Politécnico Grancolombiano</p>
+<div class="box"><strong>Pregunta:</strong> ¿Cómo se relacionan la capacidad del alojamiento y el tipo de espacio con el precio anunciado por noche en Bogotá?</div>
+<p>Esta guía explica el flujo desde la descarga de los microdatos hasta el informe HTML y la discusión de resultados. El código completo y comentado está en la carpeta <code>scripts/</code>.</p>
+</section>
+
+<section class="page">
+<h2>1. Preparar el proyecto y revisar los datos</h2>
+<h3>Instalar las bibliotecas</h3>
+<p>Con Python instalado, abrir PowerShell en la carpeta raíz del proyecto y ejecutar:</p>
+<div class="code">python -m pip install -r requirements.txt</div>
+<h3>Descargar la base</h3>
+<p>Descargar el archivo detallado <code>listings.csv.gz</code> de Bogotá para la captura del 14 de septiembre de 2026 desde <a href="https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz">Inside Airbnb</a> y guardarlo en <code>data/raw/</code>. Se puede leer comprimido.</p>
+<p>Los microdatos son registros individuales: cada fila es un anuncio. El archivo original y los datos procesados no se versionan en el repositorio; se descargan y conservan localmente.</p>
+<h3>Revisión inicial: <code>01_revision_base.py</code></h3>
+<p>Comprueba dimensiones, nombres de variables, tipos de alojamiento, valores faltantes y formato de precio. También muestra precios altos para inspección. Esta etapa no filtra ni borra anuncios.</p>
+<div class="code">python scripts/01_revision_base.py
+Cuando solicite la ruta, escribir la ubicación completa de listings.csv.gz.</div>
+<p>La base revisada contiene 19.505 filas y cuenta con las variables centrales <code>price</code>, <code>accommodates</code> y <code>room_type</code>. Un valor extremo requiere revisión; por sí solo no prueba que sea un error.</p>
+</section>
+
+<section class="page">
+<h2>2. Limpiar y definir los registros analizados</h2>
+<p>La etapa <code>02_preparacion_datos.py</code> elimina el símbolo de moneda y los separadores de miles del precio, convierte precio y capacidad a números, y aplica los criterios definidos por la pregunta.</p>
+<div class="code">texto = serie.astype("string").str.strip()
+texto = texto.str.replace(r"[$,]", "", regex=True)
+precio_num = pd.to_numeric(texto, errors="coerce")</div>
+<h3>Criterios de inclusión</h3>
+<ul><li>Precio disponible, convertible y mayor que cero.</li><li>Capacidad numérica y mayor que cero.</li><li>Tipo de alojamiento: alojamiento completo o habitación privada.</li></ul>
+<p>Se excluyen los anuncios de hotel y habitación compartida porque no responden a la comparación propuesta. También quedan por fuera precios faltantes o no convertibles. Después de los filtros quedan 18.648 anuncios: 13.655 alojamientos completos y 4.993 habitaciones privadas.</p>
+<div class="box"><strong>No se tomó una muestra aleatoria:</strong> se incluyeron todos los anuncios de esta captura que cumplen los criterios. Los precios extremos se mantienen, ya que no se confirmó de forma independiente que fueran errores de digitación.</div>
+<h3>Transformar la variable respuesta</h3>
+<p>Se calcula el logaritmo natural del precio positivo. La transformación reduce la asimetría, aunque no garantiza el cumplimiento de los supuestos.</p>
+<div class="code">modelo["log_price"] = np.log(modelo["price_num"])</div>
+<p>El script guarda el archivo preparado en <code>data/processed/</code> y una tabla aparte de precios altos para revisar. Esta tabla no elimina registros.</p>
+</section>
+
+<section class="page">
+<h2>3. Especificar y estimar el modelo</h2>
+<p>El script <code>03_regresion_lineal.py</code> compara el precio en escala original con el modelo principal, que usa logaritmo del precio.</p>
+<div class="box">ln(precio anunciado) = beta0 + beta1(capacidad) + beta2(habitación privada) + error</div>
+<p>El tipo de referencia es alojamiento completo. El coeficiente de capacidad compara anuncios que admiten un huésped adicional, manteniendo constante el tipo. El coeficiente de habitación privada compara esa categoría con alojamiento completo, manteniendo constante la capacidad.</p>
+<div class="code">formula = "log_price ~ accommodates_num + C(room_type, Treatment(reference=\"Entire home/apt\"))"
+modelo = smf.ols(formula=formula, data=datos).fit()
+resultado_HC3 = modelo.get_robustcov_results(cov_type="HC3")</div>
+<h3>Cómo leer el ajuste</h3>
+<p>El modelo logarítmico obtuvo un R² ajustado de 0,3158. En este conjunto y con estos dos predictores, se recoge aproximadamente el 31,6 % de la variación observada en el logaritmo del precio. No significa que explique el precio exacto de cada anuncio, ni prueba causalidad.</p>
+<h3>Coeficientes e incertidumbre</h3>
+<table><tr><th>Término</th><th>Coeficiente log</th><th>Error estándar agrupado</th><th>p</th><th>IC 95 %</th></tr>
+<tr><td>Intercepto</td><td>11,8026</td><td>0,0207</td><td>&lt; 0,001</td><td>[11,7621; 11,8431]</td></tr>
+<tr><td>Capacidad</td><td>0,1144</td><td>0,0046</td><td>&lt; 0,001</td><td>[0,1055; 0,1234]</td></tr>
+<tr><td>Habitación privada</td><td>-0,5821</td><td>0,0227</td><td>&lt; 0,001</td><td>[-0,6266; -0,5375]</td></tr></table>
+<p>Se reportan intervalos y errores agrupados por anfitrión. El intercepto se incluye para completar la tabla, aunque capacidad cero no es una situación práctica de los anuncios analizados.</p>
+</section>
+
+<section class="page">
+<h2>4. Interpretar los coeficientes</h2>
+<p>En un modelo con logaritmo natural de la respuesta, un coeficiente se traduce a porcentaje con:</p>
+<div class="code">Cambio porcentual = 100 x [exp(coeficiente) - 1]</div>
+<ul><li><strong>Capacidad:</strong> cada huésped adicional se asocia con un precio anunciado aproximadamente 12,1 % mayor, manteniendo constante el tipo de alojamiento. IC del 95 %: 11,1 % a 13,1 %.</li>
+<li><strong>Habitación privada:</strong> a igual capacidad, se asocia con un precio aproximadamente 44,1 % menor que un alojamiento completo. IC del 95 %: -46,6 % a -41,6 %.</li></ul>
+<p>Los intervalos no incluyen cero y los valores p son menores que 0,001. Las asociaciones son estadísticamente claras en esta base, pero no deben describirse como efectos causados por la capacidad o por el tipo.</p>
+<h3>Por qué se agrupan los errores por anfitrión</h3>
+<p>Muchos anfitriones tienen más de un anuncio, de modo que dos filas del mismo anfitrión pueden compartir factores. La agrupación ajusta los errores estándar y los intervalos ante esa posible relación dentro de anfitrión; no cambia coeficientes ni R².</p>
+<div class="code">resultado_cluster = modelo.get_robustcov_results(
+    cov_type="cluster",
+    groups=datos["host_id"].astype(str),
+    use_correction=True,
+)</div>
+<p class="small">Los errores robustos son una decisión de inferencia, no un método para corregir toda especificación errónea. La agrupación tampoco prueba que las observaciones entre anfitriones sean independientes.</p>
+</section>
+
+<section class="page">
+<h2>5. Evaluar los supuestos</h2>
+<p>La etapa <code>04_diagnosticos_supuestos.py</code> calcula pruebas y produce gráficos de residuos, Q-Q, escala-ubicación y distancia de Cook.</p>
+<table><tr><th>Supuesto o diagnóstico</th><th>Resultado</th><th>Interpretación</th></tr>
+<tr><td>Normalidad residual</td><td>Jarque-Bera = 187.024,6; p &lt; 0,001</td><td>Desviación de normalidad; colas alejadas en Q-Q.</td></tr>
+<tr><td>Varianza constante</td><td>Breusch-Pagan/Koenker = 93,65; p &lt; 0,001</td><td>Señal de heterocedasticidad.</td></tr>
+<tr><td>Multicolinealidad</td><td>VIF = 1,068</td><td>No señala problema importante entre los predictores.</td></tr>
+<tr><td>Independencia</td><td>69,06 % de anuncios en grupos de anfitrión repetidos</td><td>Alerta de posible dependencia; no es una prueba formal.</td></tr></table>
+<div class="code">jarque_bera(modelo.resid)
+het_breuschpagan(modelo.resid, modelo.model.exog)
+variance_inflation_factor(modelo.model.exog, indice_variable)</div>
+<p>Jarque-Bera evalúa forma normal de los residuos; Breusch-Pagan/Koenker busca cambios sistemáticos en la varianza; VIF revisa colinealidad entre predictores. Deben leerse junto a los gráficos y al contexto. En muestras grandes, los resultados de inferencia pueden aproximarse asintóticamente, pero las colas extremas aconsejan cautela.</p>
+</section>
+
+<section class="page">
+<h2>6. Alternativas, límites y literatura</h2>
+<h3>Heterocedasticidad e independencia</h3>
+<p>El logaritmo del precio no eliminó la variación desigual. Se comparan errores estándar clásicos, HC3 y agrupados por anfitrión. HC3 hace más robusta la inferencia ante heterocedasticidad; el agrupamiento considera además posible correlación dentro de anfitrión. Ambos mantienen los coeficientes, pero cambian su incertidumbre. Ninguno soluciona una forma funcional incompleta.</p>
+<h3>Normalidad e influencia</h3>
+<p>Se informa la desviación en Q-Q y Jarque-Bera y se conserva la muestra grande. Como análisis posterior se podría obtener incertidumbre por remuestreo de anfitriones. La distancia de Cook ayuda a priorizar observaciones para revisión; el umbral 4/n es orientativo y no justifica eliminaciones automáticas. Solo se excluiría un precio con evidencia verificable de invalidez y un criterio explícito.</p>
+<h3>Alcance</h3>
+<p>El modelo incluye solo capacidad y tipo; deja fuera ubicación, servicios, reputación y otras características. El R² ajustado es moderado en esta especificación. Se analizan anuncios observacionales de una ciudad y una fecha; por ello, no se infiere causalidad ni se generalizan directamente los valores a otras ciudades o fechas.</p>
+<h3>Comparación con estudio previo</h3>
+<p>Toader et al. (2022) analizan características del anuncio, involucramiento del anfitrión, reputación, ubicación y políticas de alquiler y señalan que características e involucramiento se relacionan con el precio. Es un antecedente contextual; su estudio usa ecuaciones estructurales y otra población, por lo que los coeficientes no se comparan directamente con los de esta regresión para Bogotá.</p>
+<p>Cameron y Miller (2015) explican el uso de errores robustos agrupados para la inferencia cuando los datos se correlacionan dentro de grupos; aquí el grupo considerado es el anfitrión.</p>
+</section>
+
+<section class="last">
+<h2>7. Ejecutar todo y publicar la entrega</h2>
+<p>Con el archivo de datos en <code>data/raw/</code> y dependencias instaladas, desde la carpeta raíz:</p>
+<div class="code">python scripts/08_ejecutar_pipeline.py</div>
+<p>El flujo corre las etapas de lectura, limpieza, estimación, diagnósticos, comparación de errores, gráficos, HTML y manual PDF.</p>
+<ul><li>Informe HTML: <code>informes/U3_Aporte_Foro_Airbnb_Bogota.html</code>.</li>
+<li>Manual: <code>output/pdf/Manual_Python_Analisis_Airbnb_Bogota.pdf</code>.</li>
+<li>Figuras: <code>figuras/</code>.</li><li>Tablas y datos preparados locales: <code>data/processed/</code>.</li></ul>
+<h3>Solución simple ante error de permisos de Windows</h3>
+<p>Si Windows bloquea escrituras en <code>data/processed/</code>, permite a Python escribir en la carpeta del proyecto o mueve el proyecto a una carpeta habilitada. Comprueba que la carpeta exista y vuelve a correr el flujo; no cambies filtros para solucionar permisos.</p>
+<h3>Lista para la participación</h3>
+<ul><li>Pregunta, procedencia de datos y especificación del modelo.</li><li>n, coeficientes, errores estándar, p, IC y R² ajustado.</li><li>Discusión de normalidad, varianza, independencia y VIF, con alternativas explicadas.</li><li>Comparación con un estudio similar, aclarando las diferencias.</li><li>Adjuntar HTML y compartir URL del repositorio cuando esté publicado.</li></ul>
+<h3>Referencias</h3>
+<p class="small">Cameron, A. C., &amp; Miller, D. L. (2015). A practitioner’s guide to cluster-robust inference. <em>Journal of Human Resources, 50</em>(2), 317-372. https://doi.org/10.3368/jhr.50.2.317</p>
+<p class="small">Inside Airbnb. (2026). <em>Bogotá, detailed listings, September 14, 2026</em> [Data set]. https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz</p>
+<p class="small">Toader, V., Negrușa, A. L., Bode, O. R., &amp; Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. <em>Economic Research-Ekonomska Istraživanja, 35</em>(1), 2493-2509. https://doi.org/10.1080/1331677X.2021.1962380</p>
+</section>
+</body></html>

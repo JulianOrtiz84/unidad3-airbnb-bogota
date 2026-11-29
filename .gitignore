@@ -1,0 +1,15 @@
+# Datos originales y preparados: conservar localmente, no versionar
+/data/raw/*
+/data/processed/*
+!/data/raw/README.md
+!/data/processed/README.md
+
+# Entornos y archivos temporales de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Salidas temporales
+*.log
