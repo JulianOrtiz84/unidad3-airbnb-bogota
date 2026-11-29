@@ -119,7 +119,7 @@ def main() -> None:
   </figure>
   <p class="note">El análisis usa únicamente capacidad y tipo de alojamiento; no incluye ubicación específica, servicios, calificaciones u otras características que también podrían relacionarse con el precio. Por ello, el R² y los coeficientes deben interpretarse dentro del alcance del modelo.</p>
   <h3>Alternativas consideradas</h3>
-  <p>La transformación logarítmica reduce la asimetría del precio, aunque no eliminó la heterocedasticidad ni las desviaciones de normalidad. Para la heterocedasticidad se compararon errores estándar clásicos, HC3 y agrupados por anfitrión; se presentan los agrupados porque también consideran la posible relación entre anuncios del mismo anfitrión. Las estimaciones de los coeficientes no cambian al modificar el cálculo de los errores estándar, pero sí cambia su incertidumbre. Como siguiente mejora, se recomienda ampliar el modelo con ubicación y otras características disponibles, y revisar la sensibilidad de los resultados. Los puntos señalados por distancia de Cook se toman como casos para revisión, no como razón automática para eliminar anuncios.</p>
+  <p>La transformación logarítmica reduce la asimetría del precio, aunque no eliminó la heterocedasticidad ni las desviaciones de normalidad. Para la heterocedasticidad se compararon errores estándar clásicos, robustos HC3 (MacKinnon &amp; White, 1985) y agrupados por anfitrión; se presentan los agrupados porque también consideran la posible relación entre anuncios del mismo anfitrión (Cameron &amp; Miller, 2015). Las estimaciones de los coeficientes no cambian al modificar el cálculo de los errores estándar, pero sí cambia su incertidumbre. Como siguiente mejora, se recomienda ampliar el modelo con ubicación y otras características disponibles, y revisar la sensibilidad de los resultados. Los puntos señalados por distancia de Cook se toman como casos para revisión, no como razón automática para eliminar anuncios.</p>
 </section>
 
 <section>
@@ -130,6 +130,7 @@ def main() -> None:
 <section class="references">
   <h2>Referencias</h2>
   <p>Cameron, A. C., &amp; Miller, D. L. (2015). A practitioner’s guide to cluster-robust inference. <em>Journal of Human Resources, 50</em>(2), 317–372. <a href="https://doi.org/10.3368/jhr.50.2.317">https://doi.org/10.3368/jhr.50.2.317</a></p>
+  <p>MacKinnon, J. G., &amp; White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. <em>Journal of Econometrics, 29</em>(3), 305–325. <a href="https://doi.org/10.1016/0304-4076(85)90158-7">https://doi.org/10.1016/0304-4076(85)90158-7</a></p>
   <p>Inside Airbnb. (2026). <em>Bogotá: datos detallados de anuncios, 14 de septiembre de 2026</em> [Conjunto de datos]. <a href="https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz">Descarga de listings.csv.gz</a></p>
   <p>Toader, V., Negrușa, A. L., Bode, O. R., &amp; Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. <em>Economic Research-Ekonomska Istraživanja, 35</em>(1), 2493–2509. <a href="https://doi.org/10.1080/1331677X.2021.1962380">https://doi.org/10.1080/1331677X.2021.1962380</a></p>
 </section>

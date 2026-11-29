@@ -75,6 +75,8 @@ Los coeficientes describen asociaciones en los anuncios analizados; no identific
 
 Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources, 50*(2), 317-372. https://doi.org/10.3368/jhr.50.2.317
 
+MacKinnon, J. G., & White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. *Journal of Econometrics, 29*(3), 305-325. https://doi.org/10.1016/0304-4076(85)90158-7
+
 Inside Airbnb. (2026). *Bogotá, detailed listings, September 14, 2026* [Data set]. https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz
 
 Toader, V., Negrușa, A. L., Bode, O. R., & Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. *Economic Research-Ekonomska Istraživanja, 35*(1), 2493-2509. https://doi.org/10.1080/1331677X.2021.1962380

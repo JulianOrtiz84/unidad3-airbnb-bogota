@@ -170,7 +170,7 @@ def main() -> None:
               PageBreak(),
               p("6. Alternativas y límites", "h1"),
               p("Heterocedasticidad", "h2"),
-              p("La transformación logarítmica no eliminó la varianza desigual. Se compararon errores estándar clásicos, HC3 y agrupados por anfitrión. HC3 hace más robusta la inferencia ante heterocedasticidad; la agrupación atiende además posibles correlaciones dentro de anfitrión. Estos ajustes cambian errores e intervalos, no coeficientes ni R².", "body"),
+              p("La transformación logarítmica no eliminó la varianza desigual. Se compararon errores estándar clásicos, HC3 y agrupados por anfitrión. HC3 hace más robusta la inferencia ante heterocedasticidad (MacKinnon & White, 1985); la agrupación atiende además posibles correlaciones dentro de anfitrión (Cameron & Miller, 2015). Estos ajustes cambian errores e intervalos, no coeficientes ni R².", "body"),
               p("Normalidad e influencia", "h2"),
               p("La muestra grande permite aproximaciones asintóticas, pero los residuos extremos requieren cautela. Como trabajo futuro puede remuestrearse por anfitrión. La distancia de Cook prioriza casos para revisión; la regla 4/n no es una orden de eliminación. Solo se eliminaría un registro con evidencia comprobable de invalidez y criterio documentado.", "body"),
               p("Multicolinealidad", "h2"),
@@ -183,11 +183,12 @@ def main() -> None:
               p("Coloca listings.csv.gz en data/raw/, instala requirements.txt y desde la raíz ejecuta:", "body"),
               c("python scripts/08_ejecutar_pipeline.py"),
               p("El flujo realiza estas etapas:", "body"),
-              p("01: inspección inicial. 02: limpieza y filtros. 03: modelos y resultados. 04: diagnósticos y gráficos. 05: comparación de errores estándar. 06: gráfico de coeficientes. 07: informe HTML con imágenes integradas. 09: este manual PDF.", "body"),
-              p("Entregables: informes/U3_Aporte_Foro_Airbnb_Bogota.html; output/pdf/Manual_Python_Analisis_Airbnb_Bogota.pdf; figuras/; código en scripts/. La base original y la base procesada se excluyen de Git.", "body"),
+              p("01: inspección inicial. 02: limpieza y filtros. 03: modelos y resultados. 04: diagnósticos y gráficos. 05: comparación de errores estándar. 06: gráfico de coeficientes. 07: informe completo en HTML. 09: este manual PDF. 10: resumen HTML del foro, organizado punto por punto.", "body"),
+              p("Entregables: informes/U3_Aporte_Foro_Airbnb_Bogota.html; informes/U3_Resumen_Foro_Punto_por_Punto.html; output/pdf/Manual_Python_Analisis_Airbnb_Bogota.pdf; figuras/; código comentado en scripts/. La base original y la base procesada se excluyen de Git.", "body"),
               p("Si Windows impide escribir en data/processed/, permite acceso de escritura a Python en la carpeta del proyecto o mueve el proyecto a una ubicación con permiso. No alteres los filtros para resolver un problema de permisos.", "body"),
               p("Referencias", "h2"),
               p("Cameron, A. C., &amp; Miller, D. L. (2015). A practitioner’s guide to cluster-robust inference. <i>Journal of Human Resources, 50</i>(2), 317-372. https://doi.org/10.3368/jhr.50.2.317", "small"),
+              p("MacKinnon, J. G., &amp; White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. <i>Journal of Econometrics, 29</i>(3), 305-325. https://doi.org/10.1016/0304-4076(85)90158-7", "small"),
               p("Inside Airbnb. (2026). Bogotá, detailed listings, September 14, 2026 [Data set]. https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz", "small"),
               p("Toader, V., Negrușa, A. L., Bode, O. R., &amp; Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. <i>Economic Research-Ekonomska Istraživanja, 35</i>(1), 2493-2509. https://doi.org/10.1080/1331677X.2021.1962380", "small")]
 

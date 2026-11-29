@@ -67,7 +67,7 @@ figure{margin:1rem 0 1.3rem}figure img{display:block;width:100%;height:auto;bord
 </section>
 
 <section class="point"><h2>4. Alternativas y manejo de los incumplimientos</h2>
-<p>Se mantuvo el logaritmo del precio porque representa mejor una variable con fuerte asimetría, aunque no resolvió por completo los problemas de residuos. Para la heterocedasticidad se compararon errores estándar clásicos y robustos HC3. Como algunos anfitriones publican varios anuncios, se reportaron errores estándar agrupados por anfitrión; estos aumentan la incertidumbre estimada y contemplan posibles correlaciones dentro del anfitrión. Este ajuste no elimina todos los problemas de especificación. Se conservaron los precios extremos porque no se confirmó que fueran errores; las observaciones señaladas por Cook se dejan para revisión, sin exclusión automática. Para ampliar el estudio se podrían incluir ubicación y otras características observables.</p>
+<p>Se mantuvo el logaritmo del precio porque representa mejor una variable con fuerte asimetría, aunque no resolvió por completo los problemas de residuos. Para la heterocedasticidad se compararon errores estándar clásicos y robustos HC3 (MacKinnon &amp; White, 1985). Como algunos anfitriones publican varios anuncios, se reportaron errores estándar agrupados por anfitrión; estos aumentan la incertidumbre estimada y contemplan posibles correlaciones dentro del anfitrión (Cameron &amp; Miller, 2015). Este ajuste no elimina todos los problemas de especificación. Se conservaron los precios extremos porque no se confirmó que fueran errores; las observaciones señaladas por Cook se dejan para revisión, sin exclusión automática. Para ampliar el estudio se podrían incluir ubicación y otras características observables.</p>
 <p class="note">La inferencia con errores agrupados se apoya en Cameron y Miller (2015). Los diagnósticos y el tamaño muestral se interpretan en conjunto; no se afirma que el supuesto de normalidad se haya cumplido.</p></section>
 
 <section class="point"><h2>5. Comparación con un estudio relacionado</h2>
@@ -75,6 +75,7 @@ figure{margin:1rem 0 1.3rem}figure img{display:block;width:100%;height:auto;bord
 
 <section class="references"><h2>Referencias</h2>
 <p>Cameron, A. C., &amp; Miller, D. L. (2015). A practitioner’s guide to cluster-robust inference. <em>Journal of Human Resources, 50</em>(2), 317–372. <a href="https://doi.org/10.3368/jhr.50.2.317">https://doi.org/10.3368/jhr.50.2.317</a></p>
+<p>MacKinnon, J. G., &amp; White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. <em>Journal of Econometrics, 29</em>(3), 305–325. <a href="https://doi.org/10.1016/0304-4076(85)90158-7">https://doi.org/10.1016/0304-4076(85)90158-7</a></p>
 <p>Inside Airbnb. (2026). <em>Bogotá: datos detallados de anuncios, 14 de septiembre de 2026</em> [Conjunto de datos]. <a href="https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz">Descarga de listings.csv.gz</a></p>
 <p>Toader, V., Negrușa, A. L., Bode, O. R., &amp; Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. <em>Economic Research-Ekonomska Istraživanja, 35</em>(1), 2493–2509. <a href="https://doi.org/10.1080/1331677X.2021.1962380">https://doi.org/10.1080/1331677X.2021.1962380</a></p>
 </section>
