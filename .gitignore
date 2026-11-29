@@ -13,3 +13,4 @@ __pycache__/
 
 # Salidas temporales
 *.log
+output/pdf/*_qa.png
