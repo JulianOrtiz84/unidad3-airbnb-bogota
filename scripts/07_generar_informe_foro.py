@@ -68,11 +68,11 @@ def main() -> None:
 <section>
   <h2>Integrantes</h2>
   <div class="names">
-    <p>Martinez Pinzon Edwin David</p>
+    <p>Martínez Pinzón Edwin David</p>
     <p>Juan Duarte Romero</p>
-    <p>Cristian Martinez Zapata</p>
-    <p>Julian Andres Ortiz Patiño</p>
-    <p>Leidy Yurani Benavides Zuniga</p>
+    <p>Cristian Martínez Zapata</p>
+    <p>Julián Andrés Ortiz Patiño</p>
+    <p>Leidy Yurani Benavides Zúñiga</p>
   </div>
 </section>
 
@@ -125,6 +125,13 @@ def main() -> None:
 <section>
   <h2>Relación con estudios previos</h2>
   <p>Toader et al. (2022) estudian factores vinculados al precio de Airbnb, entre ellos características del anuncio, participación del anfitrión, reputación, ubicación y políticas de alquiler. Sus resultados señalan que las características del anuncio y la participación del anfitrión se relacionan con el precio. Esto coincide en términos generales con que las características del alojamiento aportan información, aunque la comparación es limitada: ese estudio utiliza modelos de ecuaciones estructurales y otra población; aquí se usa regresión lineal con dos predictores en anuncios de Bogotá.</p>
+</section>
+
+<section>
+  <h2>Decisión grupal y aportes de la retroalimentación</h2>
+  <p>Para esta entrega, el grupo tomó como base la propuesta sobre precios anunciados en Airbnb Bogotá y acordó desarrollar una sola pregunta y un solo modelo, tal como solicita la actividad. Las propuestas individuales de los integrantes emplean otros conjuntos de datos y preguntas; por eso se conservan como ejercicios independientes y no se mezclan sus observaciones ni sus resultados con esta estimación.</p>
+  <p>En la retroalimentación, Edwin Martínez Pinzón y Cristian Martínez Zapata recomendaron considerar la ubicación y revisar los anuncios con residuos extremos. Estas observaciones se incorporan como limitaciones y líneas de mejora: la ubicación no se añadió al modelo actual y los valores extremos no se eliminaron sin verificar primero su validez. Leidy Yurani Benavides Zúñiga había desarrollado en Python el trabajo tomado como referencia metodológica para organizar este análisis. Los comentarios de los compañeros ayudan a precisar el alcance del modelo y las verificaciones que convendría realizar en una versión ampliada.</p>
+  <p>El desarrollo reproducible, los scripts y el manual de análisis en Python están disponibles en el <a href="https://github.com/JulianOrtiz84/unidad3-airbnb-bogota">repositorio del proyecto</a>.</p>
 </section>
 
 <section class="references">
