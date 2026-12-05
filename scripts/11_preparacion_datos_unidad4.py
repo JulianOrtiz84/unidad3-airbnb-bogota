@@ -22,11 +22,26 @@ TIPOS_INCLUIDOS = ["Entire home/apt", "Private room"]
 def pedir_archivo() -> Path:
     """Solicita al usuario la ruta local del archivo de Inside Airbnb."""
     ruta = input(
-        "Ruta completa de listings.csv.gz o listings.csv: "
+        "Ruta de listings.csv.gz o listings.csv "
+        "(Enter usa data/raw/listings.csv.gz): "
     ).strip().strip('"')
 
-    # Convierte el texto ingresado en una ruta y comprueba que exista.
+    # Si no se escribe una ruta, intenta usar la ubicación convencional del proyecto.
+    if not ruta:
+        archivo = Path(__file__).resolve().parents[1] / "data" / "raw" / "listings.csv.gz"
+        if not archivo.is_file():
+            raise FileNotFoundError(
+                "No se ingresó una ruta y no existe data/raw/listings.csv.gz. "
+                "Indique la ubicación local del archivo original."
+            )
+        return archivo
+
+    # Convierte el texto ingresado en una ruta y comprueba que apunte a un archivo.
     archivo = Path(ruta)
+    if archivo.is_dir():
+        raise IsADirectoryError(
+            f"La ruta corresponde a una carpeta, no a un archivo CSV: {archivo}"
+        )
     if not archivo.is_file():
         raise FileNotFoundError(f"No se encontró el archivo: {archivo}")
     return archivo
