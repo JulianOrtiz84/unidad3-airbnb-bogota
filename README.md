@@ -92,9 +92,13 @@ En la captura analizada, la preparación produjo 8.110 anfitriones y 18.648 anun
 
 La especificación de los modelos se apoya primero en la lectura fundamental de la Unidad 4 y se complementa con bibliografía metodológica sobre modelos lineales generalizados.
 
-La primera estimación está implementada en `scripts/12_modelo_logistico_superhost.py`. El modelo logístico usa una observación por anfitrión y relaciona su condición superhost con las características resumidas de su portafolio. En la muestra preparada (8.110 anfitriones), el pseudo-R² de McFadden es 0,064 y el AUC es 0,666. Los VIF están entre 1,02 y 1,63. Con el umbral de clasificación ilustrativo de 0,5, la sensibilidad es 0,041 y la especificidad 0,972; por ello, el modelo sirve para estudiar asociaciones, pero ese umbral no ofrece una clasificación equilibrada de ambas categorías.
+La estimación logística está implementada en `scripts/12_modelo_logistico_superhost.py`. El modelo usa una observación por anfitrión y relaciona su condición superhost con las características resumidas de su portafolio. En la muestra preparada (8.110 anfitriones), el pseudo-R² de McFadden es 0,064 y el AUC es 0,666. Los VIF están entre 1,02 y 1,63. Con el umbral de clasificación ilustrativo de 0,5, la sensibilidad es 0,041 y la especificidad 0,972; por ello, el modelo sirve para estudiar asociaciones, pero ese umbral no ofrece una clasificación equilibrada de ambas categorías.
 
-Las tablas del modelo se guardan localmente en `data/processed/resultados_logistico_superhost.csv`, `data/processed/vif_logistico_superhost.csv` y `data/processed/metricas_logistico_superhost.csv`. La evaluación del modelo de Poisson y la comparación con alternativas para conteos sobredispersos quedan para una etapa posterior.
+Las tablas logísticas se guardan localmente en `data/processed/resultados_logistico_superhost.csv`, `data/processed/vif_logistico_superhost.csv` y `data/processed/metricas_logistico_superhost.csv`.
+
+El modelo Poisson de referencia está en `scripts/13_modelo_poisson_resenas.py`; la comparación con binomial negativa NB2 se ejecuta con `scripts/14_comparar_poisson_binomial_negativa.py`. En ambos modelos de conteo se usan errores estándar agrupados por anfitrión. En la muestra preparada, Poisson presenta dispersión Pearson/gl = 37,21 y predice alrededor de 31 ceros, frente a 6.303 observados. NB2 reduce la dispersión Pearson/gl a 1,32 y predice aproximadamente 6.081 ceros. Su AIC es 112.677, frente a 415.786 para Poisson. Estos resultados favorecen NB2 como modelo provisional; todavía deben revisarse residuos y desempeño por grupos de predicción antes de cerrar las conclusiones.
+
+Las tablas Poisson y NB2 se guardan localmente en `data/processed/resultados_poisson_resenas.csv`, `data/processed/vif_poisson_resenas.csv`, `data/processed/metricas_poisson_resenas.csv`, `data/processed/comparacion_modelos_conteo.csv` y `data/processed/coeficientes_modelos_conteo.csv`. Los archivos derivados se excluyen del repositorio.
 
 ## Referencias principales
 
