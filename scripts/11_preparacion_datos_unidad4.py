@@ -39,9 +39,21 @@ def pedir_archivo() -> Path:
     # Convierte el texto ingresado en una ruta y comprueba que apunte a un archivo.
     archivo = Path(ruta)
     if archivo.is_dir():
-        raise IsADirectoryError(
-            f"La ruta corresponde a una carpeta, no a un archivo CSV: {archivo}"
-        )
+        # Si se indica una carpeta, revisa primero ubicaciones convencionales
+        # dentro de esa carpeta y su subcarpeta data/raw.
+        candidatos = [
+            archivo / "listings.csv.gz",
+            archivo / "listings.csv",
+            archivo / "data" / "raw" / "listings.csv.gz",
+            archivo / "data" / "raw" / "listings.csv",
+        ]
+        encontrado = next((candidato for candidato in candidatos if candidato.is_file()), None)
+        if encontrado is None:
+            raise FileNotFoundError(
+                f"No se encontró listings.csv.gz ni listings.csv en {archivo} "
+                "ni en su subcarpeta data/raw. Indique la ruta completa al archivo."
+            )
+        return encontrado
     if not archivo.is_file():
         raise FileNotFoundError(f"No se encontró el archivo: {archivo}")
     return archivo

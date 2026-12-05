@@ -86,7 +86,7 @@ Para reproducir la preparación desde la carpeta raíz del proyecto:
 python scripts/11_preparacion_datos_unidad4.py
 ```
 
-Cuando el programa lo solicite, se indica la ruta local del archivo `listings.csv.gz` o `listings.csv`. Si `data/raw/listings.csv.gz` ya existe en el proyecto, se puede presionar Enter para usarlo. El archivo original y las bases procesadas están excluidos del repositorio. La preparación informa el número de anfitriones y anuncios, los ceros y la razón varianza/media de los conteos. Esta última es una alerta descriptiva para revisar la sobredispersión; por sí sola no determina qué modelo debe usarse. La estimación y los diagnósticos de los modelos se documentarán en etapas posteriores.
+Cuando el programa lo solicite, se puede indicar la ruta local de `listings.csv.gz` o `listings.csv`, la carpeta que contiene el archivo, o presionar Enter si `data/raw/listings.csv.gz` ya está en el proyecto. El archivo original y las bases procesadas están excluidos del repositorio. La preparación informa el número de anfitriones y anuncios, los ceros y la razón varianza/media de los conteos. Esta última es una alerta descriptiva para revisar la sobredispersión; por sí sola no determina qué modelo debe usarse. La estimación y los diagnósticos de los modelos se documentarán en etapas posteriores.
 
 En la captura analizada, la preparación produjo 8.110 anfitriones y 18.648 anuncios. Para las reseñas de 12 meses, la varianza fue 38,6 veces la media; para las de 30 días, 4,6 veces. Estos valores son diagnósticos iniciales de los conteos, no resultados de modelos ajustados.
 
