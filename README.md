@@ -117,3 +117,18 @@ MacKinnon, J. G., & White, H. (1985). Some heteroskedasticity-consistent covaria
 Inside Airbnb. (2026). *Bogotá, detailed listings, September 14, 2026* [Data set]. https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz
 
 Toader, V., Negrușa, A. L., Bode, O. R., & Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. *Economic Research-Ekonomska Istraživanja, 35*(1), 2493-2509. https://doi.org/10.1080/1331677X.2021.1962380
+
+## Borradores de entrega de la Unidad 4
+
+Se prepararon dos informes HTML autónomos como borradores de respaldo para revisión grupal. Ambos incluyen los cinco integrantes, figuras incrustadas, resultados y referencias. La versión con código incluye los scripts analíticos como anexo; la versión sin código presenta el informe para lectura.
+
+- `informes/U4_Informe_Grupo_Airbnb_sin_codigo.html`
+- `informes/U4_Informe_Grupo_Airbnb_con_codigo.html`
+
+Para regenerarlos después de actualizar análisis, tablas o figuras, ejecute desde la carpeta raíz:
+
+```powershell
+python scripts/17_generar_informes_unidad4.py
+```
+
+Los informes están identificados como borradores y requieren revisión de los integrantes antes de cargarse a la tarea del curso. Las tablas completas de coeficientes están desplegables en el navegador; las figuras quedan embebidas en cada HTML.
