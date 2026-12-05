@@ -92,6 +92,10 @@ En la captura analizada, la preparación produjo 8.110 anfitriones y 18.648 anun
 
 La especificación de los modelos se apoya primero en la lectura fundamental de la Unidad 4 y se complementa con bibliografía metodológica sobre modelos lineales generalizados.
 
+La primera estimación está implementada en `scripts/12_modelo_logistico_superhost.py`. El modelo logístico usa una observación por anfitrión y relaciona su condición superhost con las características resumidas de su portafolio. En la muestra preparada (8.110 anfitriones), el pseudo-R² de McFadden es 0,064 y el AUC es 0,666. Los VIF están entre 1,02 y 1,63. Con el umbral de clasificación ilustrativo de 0,5, la sensibilidad es 0,041 y la especificidad 0,972; por ello, el modelo sirve para estudiar asociaciones, pero ese umbral no ofrece una clasificación equilibrada de ambas categorías.
+
+Las tablas del modelo se guardan localmente en `data/processed/resultados_logistico_superhost.csv`, `data/processed/vif_logistico_superhost.csv` y `data/processed/metricas_logistico_superhost.csv`. La evaluación del modelo de Poisson y la comparación con alternativas para conteos sobredispersos quedan para una etapa posterior.
+
 ## Referencias principales
 
 Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources, 50*(2), 317-372. https://doi.org/10.3368/jhr.50.2.317
