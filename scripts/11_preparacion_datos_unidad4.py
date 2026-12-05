@@ -51,6 +51,7 @@ def cargar_y_filtrar(archivo: Path) -> pd.DataFrame:
     requeridas = [
         "id", "host_id", "host_is_superhost", "room_type", "accommodates",
         "price", "number_of_reviews_ltm", "number_of_reviews_l30d",
+        "neighbourhood_cleansed", "minimum_nights",
     ]
     ausentes = [col for col in requeridas if col not in datos.columns]
     if ausentes:
@@ -67,6 +68,11 @@ def cargar_y_filtrar(archivo: Path) -> pd.DataFrame:
     )
     datos["reviews_l30d_num"] = pd.to_numeric(
         datos["number_of_reviews_l30d"], errors="coerce"
+    )
+    # Conserva estas dos características para una comparación ampliada posterior.
+    # No forman parte de los filtros comunes, para no cambiar la muestra original.
+    datos["minimum_nights_num"] = pd.to_numeric(
+        datos["minimum_nights"], errors="coerce"
     )
 
     # Recodifica la respuesta logística como 1=superhost y 0=no superhost.
@@ -129,7 +135,8 @@ def crear_datos_poisson(anuncios: pd.DataFrame) -> pd.DataFrame:
     # estándar agrupados si los anuncios del mismo anfitrión están relacionados.
     columnas = [
         "id", "host_id", "reviews_ltm_num", "reviews_l30d_num", "superhost_num",
-        "room_type", "accommodates_num", "log_price",
+        "room_type", "accommodates_num", "log_price", "neighbourhood_cleansed",
+        "minimum_nights_num",
     ]
     return anuncios[columnas].rename(
         columns={
@@ -137,6 +144,7 @@ def crear_datos_poisson(anuncios: pd.DataFrame) -> pd.DataFrame:
             "reviews_l30d_num": "resenas_ultimos_30_dias",
             "superhost_num": "superhost",
             "accommodates_num": "capacidad",
+            "minimum_nights_num": "minimum_nights",
         }
     )
 

@@ -102,6 +102,10 @@ Las tablas Poisson y NB2 se guardan localmente en `data/processed/resultados_poi
 
 El script `scripts/15_diagnosticos_binomial_negativa.py` genera residuos cuantílicos, gráfico Q-Q y comparaciones observadas/predichas por decil para NB2. Aunque el modelo predice 6.081 ceros frente a 6.303 observados y presenta dispersión residual/gl = 1,32, la calibración por deciles no es uniforme y hay desviaciones en la cola superior del Q-Q. NB2 es el candidato mejor ajustado hasta ahora frente a Poisson, pero sus diagnósticos aún requieren discusión antes de presentarlo como plenamente adecuado.
 
+El script `scripts/16_comparar_nb2_ubicacion_estancia.py` compara el NB2 base con una ampliación que incluye la ubicación del anuncio y el logaritmo de `minimum_nights`. La ubicación usa Chapinero como categoría de referencia, por ser la más frecuente. Para comparar ambos modelos en la misma muestra se excluyen siete anuncios sin dato válido de mínimo de noches; quedan 18.641 anuncios. Frente al NB2 base, el ampliado reduce el AIC de 112.561 a 107.543 y el BIC de 112.600 a 107.738. La dispersión Pearson/gl aumenta levemente de 1,26 a 1,35, y los ceros esperados disminuyen de 6.075 a 5.932, todavía por debajo de los 6.303 observados. La calibración de la media por deciles mejora visualmente, pero la diferencia en ceros persiste; por tanto, la ampliación mejora el ajuste relativo sin resolver todos los diagnósticos.
+
+El script guarda `data/processed/comparacion_nb2_base_ampliado.csv`, `data/processed/calibracion_nb2_base_ampliado.csv` y `data/processed/coeficientes_nb2_ampliado.csv`, además de la figura `figuras/comparacion_calibracion_nb2.png`.
+
 ## Referencias principales
 
 Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources, 50*(2), 317-372. https://doi.org/10.3368/jhr.50.2.317
