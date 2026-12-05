@@ -100,6 +100,8 @@ El modelo Poisson de referencia está en `scripts/13_modelo_poisson_resenas.py`;
 
 Las tablas Poisson y NB2 se guardan localmente en `data/processed/resultados_poisson_resenas.csv`, `data/processed/vif_poisson_resenas.csv`, `data/processed/metricas_poisson_resenas.csv`, `data/processed/comparacion_modelos_conteo.csv` y `data/processed/coeficientes_modelos_conteo.csv`. Los archivos derivados se excluyen del repositorio.
 
+El script `scripts/15_diagnosticos_binomial_negativa.py` genera residuos cuantílicos, gráfico Q-Q y comparaciones observadas/predichas por decil para NB2. Aunque el modelo predice 6.081 ceros frente a 6.303 observados y presenta dispersión residual/gl = 1,32, la calibración por deciles no es uniforme y hay desviaciones en la cola superior del Q-Q. NB2 es el candidato mejor ajustado hasta ahora frente a Poisson, pero sus diagnósticos aún requieren discusión antes de presentarlo como plenamente adecuado.
+
 ## Referencias principales
 
 Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources, 50*(2), 317-372. https://doi.org/10.3368/jhr.50.2.317
