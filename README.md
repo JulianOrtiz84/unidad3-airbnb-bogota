@@ -71,9 +71,32 @@ Los coeficientes describen asociaciones en los anuncios analizados; no identific
 - Gráficos: `figuras/`.
 - Scripts reproducibles y comentados: `scripts/`.
 
+## Unidad 4: preparación de modelos adicionales
+
+Las propuestas de regresión logística y de Poisson se documentan por separado. La preparación conserva el mismo universo analítico de la Unidad 3: anuncios con precio positivo y capacidad válida, clasificados como alojamientos completos o habitaciones privadas. No se eliminan anuncios por tener precios o conteos extremos.
+
+El script `scripts/11_preparacion_datos_unidad4.py` genera dos bases de trabajo:
+
+- `data/processed/datos_logistico_superhost_anfitrion.csv`: una fila por anfitrión. La respuesta es la condición `superhost`; los predictores resumen el portafolio del anfitrión mediante cantidad de anuncios, capacidad mediana, precio mediano en logaritmo y proporción de alojamientos completos.
+- `data/processed/datos_poisson_resenas_anuncio.csv`: una fila por anuncio. La respuesta principal es el conteo de reseñas de los últimos 12 meses; también conserva el conteo de los últimos 30 días para análisis de sensibilidad. `host_id` se conserva para considerar la posible dependencia entre anuncios del mismo anfitrión.
+
+Para reproducir la preparación desde la carpeta raíz del proyecto:
+
+```powershell
+python scripts/11_preparacion_datos_unidad4.py
+```
+
+Cuando el programa lo solicite, se indica la ruta local del archivo `listings.csv.gz` o `listings.csv`. El archivo original y las bases procesadas están excluidos del repositorio. La preparación informa el número de anfitriones y anuncios, los ceros y la razón varianza/media de los conteos. Esta última es una alerta descriptiva para revisar la sobredispersión; por sí sola no determina qué modelo debe usarse. La estimación y los diagnósticos de los modelos se documentarán en etapas posteriores.
+
+En la captura analizada, la preparación produjo 8.110 anfitriones y 18.648 anuncios. Para las reseñas de 12 meses, la varianza fue 38,6 veces la media; para las de 30 días, 4,6 veces. Estos valores son diagnósticos iniciales de los conteos, no resultados de modelos ajustados.
+
+La especificación de los modelos se apoya primero en la lectura fundamental de la Unidad 4 y se complementa con bibliografía metodológica sobre modelos lineales generalizados.
+
 ## Referencias principales
 
 Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources, 50*(2), 317-372. https://doi.org/10.3368/jhr.50.2.317
+
+Mendoza Lozano, F. A. (2026). *Otros modelos de regresión* [Lectura fundamental de la Unidad 4]. Institución Universitaria Politécnico Grancolombiano.
 
 MacKinnon, J. G., & White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. *Journal of Econometrics, 29*(3), 305-325. https://doi.org/10.1016/0304-4076(85)90158-7
 
