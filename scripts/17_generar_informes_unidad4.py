@@ -12,7 +12,7 @@ INFORMES = RAIZ / "informes"
 FIGURAS = RAIZ / "figuras"
 SCRIPTS = RAIZ / "scripts"
 
-# Declara los integrantes indicados para el borrador grupal.
+# Declara los integrantes del informe grupal.
 INTEGRANTES = [
     "Martinez Pinzon Edwin David",
     "Juan Duarte Romero",
@@ -97,7 +97,6 @@ def html_informe(con_codigo: bool) -> str:
       <div class="rule"></div>
       <h1>Características de alojamientos, anfitriones y reseñas en Airbnb Bogotá</h1>
       <p class="subtitle">Regresión lineal, logística y modelos de conteo · Unidad 4</p>
-      <p class="status">Borrador de respaldo para revisión grupal · diciembre de 2026</p>
       <h2>Integrantes</h2>
       <ul class="authors">{''.join(f'<li>{escape(nombre)}</li>' for nombre in INTEGRANTES)}</ul>
       <p class="cover-note">Captura de Bogotá de Inside Airbnb del 14 de septiembre de 2026.<br>
