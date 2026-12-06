@@ -270,9 +270,8 @@ def html_informe(con_codigo: bool) -> str:
         <li>Mendoza Lozano, F. A. (2026). <em>Otros modelos de regresión</em> [Lectura fundamental de la Unidad 4]. Institución Universitaria Politécnico Grancolombiano.</li>
         <li>Roback, P., &amp; Legler, J. (2021). <em>Beyond multiple linear regression: Applied generalized linear models and multilevel models in R</em>. CRC Press.</li>
         <li>Toader, V., Negrușa, A. L., Bode, O. R., &amp; Rus, R. V. (2022). Analysis of price determinants in the case of Airbnb listings. <em>Economic Research-Ekonomska Istraživanja, 35</em>(1), 2493–2509. <a href="https://doi.org/10.1080/1331677X.2021.1962380">https://doi.org/10.1080/1331677X.2021.1962380</a></li>
-        <li>Wooldridge, J. M. (2015). <em>Introductory econometrics: A modern approach</em> (5th ed.). Cengage Learning.</li>
       </ol>
-      <p class="small">El marco metodológico prioriza la lectura fundamental de la Unidad 4 y se complementa con textos de modelos lineales generalizados, regresión logística, conteos y errores agrupados. La lista de referencias puede integrarse con las fuentes válidas de la entrega de Unidad 2 para cumplir el requisito acumulado del curso.</p>
+      <p class="small">El informe reúne 14 referencias bibliográficas, que complementan las fuentes de la Unidad 2 y superan el mínimo acumulado de diez referencias establecido para la entrega.</p>
     </section>
     """
 
