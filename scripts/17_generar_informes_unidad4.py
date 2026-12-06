@@ -108,7 +108,7 @@ def html_informe(con_codigo: bool) -> str:
     introduccion = """
     <section class="page">
       <h1>1. Planteamiento y objetivos</h1>
-      <p>Los alojamientos publicados en plataformas digitales presentan diferencias de precio, actividad de reseñas y características de anfitrión. Analizar estos resultados con un único modelo no sería adecuado: el precio es continuo, la condición <em>superhost</em> es binaria y las reseñas son conteos no negativos. Por ello, este estudio complementa la regresión lineal de la Unidad 3 con regresión logística y modelos de conteo, conforme al marco de modelos lineales generalizados presentado en la lectura de Unidad 4 (Mendoza Lozano, 2026; McCullagh &amp; Nelder, 1989; Roback &amp; Legler, 2021).</p>
+      <p>Los alojamientos publicados en plataformas digitales presentan diferencias de precio, actividad de reseñas y características de anfitrión. Analizar estos resultados con un único modelo no sería adecuado: el precio es continuo, la condición <em>superhost</em> es binaria y las reseñas son conteos no negativos. Por ello, este estudio complementa la regresión lineal de la Unidad 3 con regresión logística y modelos de conteo, dentro del marco de los modelos lineales generalizados. La lectura fundamental de la Unidad 4 presenta estos modelos y cita a Roback y Legler (2021) al explicar máxima verosimilitud y residuos de Poisson; McCullagh y Nelder (1989) se incluye como referencia teórica complementaria, no como autor citado en la lectura (Mendoza Lozano, 2026; McCullagh &amp; Nelder, 1989; Roback &amp; Legler, 2021).</p>
       <p><strong>Pregunta general.</strong> ¿Cómo se asocian las características de los anuncios y de los anfitriones con el precio anunciado, la condición <em>superhost</em> y la cantidad de reseñas en Airbnb Bogotá?</p>
       <p><strong>Objetivo general.</strong> Analizar dichas asociaciones mediante modelos lineal, logístico y de conteo, y evaluar el ajuste y las limitaciones de cada especificación.</p>
       <p><strong>Objetivos específicos.</strong></p>
@@ -132,12 +132,46 @@ def html_informe(con_codigo: bool) -> str:
       <p>La respuesta es el logaritmo natural del precio anunciado por noche. Los predictores son capacidad de huéspedes y tipo de alojamiento, con alojamiento completo como categoría de referencia. El modelo se estimó por mínimos cuadrados ordinarios. Para la inferencia se presentan errores estándar agrupados por anfitrión, dado que un anfitrión puede publicar varios anuncios (Cameron &amp; Miller, 2015).</p>
       <p class="formula">ln(precioᵢ) = β₀ + β₁·capacidadᵢ + β₂·habitación privadaᵢ + εᵢ</p>
       <h2>Regresión logística: condición superhost</h2>
-      <p>La respuesta binaria toma el valor 1 si el anfitrión figura como <em>superhost</em> y 0 en caso contrario. Se usa una observación por anfitrión (n = 8.110). Los predictores resumen su portafolio: logaritmo de la cantidad de anuncios, capacidad mediana, logaritmo del precio mediano y proporción de alojamientos completos. Los coeficientes se exponen como razones de momios (OR). El pseudo-R² y el AUC se reportan como medidas de desempeño distintas del R² lineal; el Brier resume el error probabilístico (Brier, 1950; Hosmer et al., 2013; James et al., 2021; McFadden, 1974).</p>
+      <p>La respuesta binaria toma el valor 1 si el anfitrión figura como <em>superhost</em> y 0 en caso contrario. Se usa una observación por anfitrión (n = 8.110). Los predictores resumen su portafolio: logaritmo de la cantidad de anuncios, capacidad mediana, logaritmo del precio mediano y proporción de alojamientos completos. Los coeficientes se exponen como razones de momios (OR, <em>odds ratios</em>). El pseudo-R² y el área bajo la curva ROC (AUC) se reportan como medidas de desempeño distintas del R² lineal; el puntaje de Brier resume el error probabilístico (Brier, 1950; Hosmer et al., 2013; James et al., 2021; McFadden, 1974).</p>
       <p class="formula">logit[P(superhostⱼ = 1)] = α₀ + α₁·ln(1 + anunciosⱼ) + α₂·capacidad_medianaⱼ + α₃·ln(precio_medianoⱼ) + α₄·proporción_completoⱼ</p>
       <h2>Modelos de conteo: reseñas</h2>
-      <p>La respuesta principal es <code>number_of_reviews_ltm</code>, número de reseñas del último año por anuncio. Poisson se estima como referencia con enlace logarítmico. Debido a la fuerte sobredispersión y el exceso de ceros observados, se estima además NB2, cuya varianza admite crecer más rápido que la media (Cameron &amp; Trivedi, 2013). Los errores estándar se agrupan por anfitrión. La especificación ampliada añade barrio y log(1 + mínimo de noches), con Chapinero como referencia.</p>
+      <p>La respuesta principal es <code>number_of_reviews_ltm</code>, número de reseñas de los últimos 12 meses por anuncio. El modelo de Poisson se estima como referencia, con enlace logarítmico. Debido a la fuerte sobredispersión y al exceso de ceros observados, se estima además la binomial negativa NB2. En esta parametrización, si μ es la media condicional y α &gt; 0 el parámetro de dispersión, la varianza es μ + αμ²; esto permite que la varianza crezca más rápido que la media, a diferencia del supuesto de igualdad media-varianza de Poisson (Cameron &amp; Trivedi, 2013). Los errores estándar se agrupan por anfitrión. La especificación ampliada añade barrio y log(1 + mínimo de noches), con Chapinero como referencia. Los coeficientes exponenciados se interpretan como razones de tasas de incidencia (IRR, <em>incidence rate ratios</em>).</p>
       <p class="formula">log[E(reseñasᵢ | Xᵢ)] = γ₀ + γ₁·tipoᵢ + γ₂·capacidadᵢ + γ₃·ln(precioᵢ) + γ₄·barrioᵢ + γ₅·ln(1 + mínimo_nochesᵢ)</p>
-      <p>Se compararon AIC y BIC sobre muestras equivalentes. También se revisaron la dispersión de Pearson, el número de ceros observado y esperado, residuos cuantílicos y calibración por deciles. AIC/BIC comparan ajuste penalizado por complejidad, no prueban causalidad ni sustituyen el análisis de residuos (Akaike, 1974).</p>
+      <p>Se compararon el criterio de información de Akaike (AIC) y el criterio de información bayesiano (BIC) sobre muestras equivalentes. En ambos, valores menores indican mejor ajuste relativo al penalizar la complejidad, pero no prueban causalidad ni sustituyen el análisis de residuos (Akaike, 1974). También se revisaron la dispersión de Pearson, el número de ceros observado y esperado, residuos cuantílicos y calibración por deciles.</p>
+    </section>
+
+    <section class="page">
+      <h1>2.1 Variables del estudio</h1>
+      <p>La tabla resume la definición operativa, escala y función de cada variable. En los modelos por anuncio, se conserva la identificación del anfitrión únicamente para agrupar errores estándar; en la regresión logística se agrega la información de anuncios a una fila por anfitrión.</p>
+      <table><thead><tr><th>Variable</th><th>Definición operativa</th><th>Tipo / escala</th><th>Rol y modelo</th></tr></thead><tbody>
+      <tr><td>Precio anunciado</td><td>Precio por noche del anuncio; se modela su logaritmo natural.</td><td>Cuantitativa continua</td><td>Respuesta del modelo lineal.</td></tr>
+      <tr><td>Capacidad (<code>accommodates</code>)</td><td>Número máximo de huéspedes permitido.</td><td>Cuantitativa discreta</td><td>Predictor lineal y de conteo; mediana por anfitrión en logística.</td></tr>
+      <tr><td>Tipo de alojamiento (<code>room_type</code>)</td><td>Alojamiento completo o habitación privada; alojamiento completo es referencia.</td><td>Categórica nominal</td><td>Predictor lineal y de conteo.</td></tr>
+      <tr><td>Condición <em>superhost</em></td><td>Indicador 1 si el anfitrión figura como superhost y 0 en caso contrario.</td><td>Binaria</td><td>Respuesta del modelo logístico a nivel de anfitrión.</td></tr>
+      <tr><td>Cantidad de anuncios</td><td>Número de anuncios asociados al anfitrión; se transforma con ln(1 + cantidad).</td><td>Conteo / transformada</td><td>Predictor logístico, resumido por anfitrión.</td></tr>
+      <tr><td>Capacidad mediana</td><td>Mediana de huéspedes permitidos en los anuncios del anfitrión.</td><td>Cuantitativa discreta resumida</td><td>Predictor logístico.</td></tr>
+      <tr><td>Precio mediano</td><td>Mediana del logaritmo del precio de los anuncios del anfitrión.</td><td>Cuantitativa continua resumida</td><td>Predictor logístico.</td></tr>
+      <tr><td>Proporción de alojamientos completos</td><td>Fracción de anuncios del anfitrión que son alojamientos completos.</td><td>Proporción de 0 a 1</td><td>Predictor logístico.</td></tr>
+      <tr><td>Reseñas últimos 12 meses (<code>number_of_reviews_ltm</code>)</td><td>Número de reseñas recibidas por el anuncio en los 12 meses previos a la captura.</td><td>Conteo entero no negativo</td><td>Respuesta Poisson y NB2 por anuncio.</td></tr>
+      <tr><td>Ubicación (<code>neighbourhood_cleansed</code>)</td><td>Localidad/barrio reportado por Inside Airbnb; Chapinero es referencia.</td><td>Categórica nominal</td><td>Predictor en el NB2 ampliado.</td></tr>
+      <tr><td>Mínimo de noches (<code>minimum_nights</code>)</td><td>Número mínimo de noches exigido para reservar; se transforma con ln(1 + valor).</td><td>Cuantitativa discreta / transformada</td><td>Predictor en el NB2 ampliado.</td></tr>
+      <tr><td>Anfitrión (<code>host_id</code>)</td><td>Identificador usado para reconocer anuncios repetidos del mismo anfitrión.</td><td>Identificador nominal</td><td>Unidad de análisis logística y agrupación de errores en modelos por anuncio.</td></tr>
+      </tbody></table>
+      <h2>Abreviaturas y medidas</h2>
+      <table><thead><tr><th>Abreviatura</th><th>Significado</th><th>Uso en el informe</th></tr></thead><tbody>
+      <tr><td>AIC</td><td>Criterio de información de Akaike</td><td>Compara ajuste relativo penalizando la cantidad de parámetros.</td></tr>
+      <tr><td>BIC</td><td>Criterio de información bayesiano (criterio de Schwarz)</td><td>Compara ajuste relativo con una penalización por complejidad que depende del tamaño muestral.</td></tr>
+      <tr><td>AUC</td><td>Área bajo la curva ROC</td><td>Mide la capacidad del modelo logístico para ordenar casos positivos sobre negativos.</td></tr>
+      <tr><td>ROC</td><td>Característica operativa del receptor</td><td>Curva de sensibilidad frente a tasa de falsos positivos para distintos umbrales.</td></tr>
+      <tr><td>VIF</td><td>Factor de inflación de la varianza</td><td>Diagnóstico de multicolinealidad entre predictores.</td></tr>
+      <tr><td>OR</td><td>Razón de momios (<em>odds ratio</em>)</td><td>Exponencial del coeficiente logístico; compara momios, no probabilidades directamente.</td></tr>
+      <tr><td>IRR</td><td>Razón de tasas de incidencia</td><td>Exponencial del coeficiente de un modelo de conteo con enlace log.</td></tr>
+      <tr><td>NB2</td><td>Parametrización NB2 de la distribución binomial negativa</td><td>Modelo de conteo con varianza μ + αμ² para representar sobredispersión.</td></tr>
+      <tr><td>EE</td><td>Error estándar</td><td>Cuantifica la incertidumbre de una estimación; agrupado por anfitrión en modelos por anuncio.</td></tr>
+      <tr><td>IC 95 %</td><td>Intervalo de confianza del 95 %</td><td>Rango de valores compatibles con la estimación bajo el procedimiento inferencial utilizado.</td></tr>
+      <tr><td>R² ajustado</td><td>Coeficiente de determinación ajustado</td><td>Proporción de variación explicada por la regresión lineal, con ajuste por cantidad de predictores.</td></tr>
+      </tbody></table>
+      <p class="small">La muestra se limita a anuncios con precio y capacidad válidos, de tipo alojamiento completo o habitación privada. En el modelo ampliado de conteo se trabaja con 18.641 anuncios por siete datos faltantes en mínimo de noches.</p>
     </section>
     """
 
@@ -152,13 +186,13 @@ def html_informe(con_codigo: bool) -> str:
       </tbody></table>
       {tabla_csv('comparacion_errores_estandar.csv','Coeficientes completos del modelo lineal (errores agrupados por anfitrión)', [('termino','Término'),('coeficiente_log','β'),('error_estandar','EE agrupado'),('valor_p','p'),('IC95_inferior','IC 95 % inf.'),('IC95_superior','IC 95 % sup.'),('cambio_porcentual','Cambio %')], lambda fila: fila['metodo_error_estandar'] == 'Agrupado por anfitrión')}
       {figura_embebida('coeficientes_agrupados_anfitrion.png','Figura 1. Asociaciones estimadas con el precio: capacidad y tipo de alojamiento; intervalos de confianza del 95 % con errores agrupados por anfitrión.')}
-      <p>Los diagnósticos del modelo lineal señalaron desviaciones de normalidad y heterocedasticidad; el VIF fue 1,068. Los errores agrupados ajustan la incertidumbre ante la repetición de anuncios por anfitrión, pero no corrigen por sí solos la forma funcional ni variables omitidas.</p>
+      <p>Los diagnósticos del modelo lineal señalaron desviaciones de normalidad y heterocedasticidad; el factor de inflación de la varianza (VIF) fue 1,068. Los errores agrupados ajustan la incertidumbre ante la repetición de anuncios por anfitrión, pero no corrigen por sí solos la forma funcional ni variables omitidas.</p>
     </section>
 
     <section class="page">
       <h1>3. Resultados (continuación)</h1>
       <h2>Condición superhost</h2>
-      <p>De los 8.110 anfitriones, 2.537 (31,3 %) figuran como <em>superhost</em>. El pseudo-R² de McFadden fue 0,064, el AUC 0,666 y el Brier 0,200. Los VIF estuvieron entre 1,02 y 1,63. Estos indicadores muestran una capacidad de discriminación modesta, no un R² lineal.</p>
+      <p>De los 8.110 anfitriones, 2.537 (31,3 %) figuran como <em>superhost</em>. El pseudo-R² de McFadden fue 0,064, el área bajo la curva ROC (AUC) 0,666 y el puntaje de Brier 0,200. Los factores de inflación de la varianza (VIF) estuvieron entre 1,02 y 1,63. Estos indicadores muestran una capacidad de discriminación modesta, no un R² lineal.</p>
       <table><thead><tr><th>Predictor</th><th>OR</th><th>IC 95 % OR</th><th>p</th><th>Interpretación breve</th></tr></thead><tbody>
       <tr><td>ln(1 + cantidad de anuncios)</td><td>1,397</td><td>[1,278; 1,528]</td><td>&lt; 0,001</td><td>Odds mayores por unidad de la variable transformada</td></tr>
       <tr><td>Capacidad mediana</td><td>0,958</td><td>[0,929; 0,987]</td><td>0,005</td><td>Odds 4,2 % menores por huésped adicional en la mediana</td></tr>
