@@ -65,9 +65,24 @@ def tabla_csv(nombre: str, titulo: str, columnas: list[tuple[str, str]], filtro=
     encabezados = "".join(f"<th>{escape(rotulo)}</th>" for _, rotulo in columnas)
     cuerpo = []
     for fila in filas:
-        celdas = "".join(
-            f"<td>{escape(fila.get(campo, ''))}</td>" for campo, _ in columnas
-        )
+        valores = []
+        for campo, _ in columnas:
+            valor = fila.get(campo, "")
+            # Presenta p-valores en formato legible y evita mostrarlos como cero.
+            if campo in {"p", "valor_p"}:
+                try:
+                    p_valor = float(valor)
+                    valor = "&lt; 0,001" if p_valor < 0.001 else f"{p_valor:.3f}".replace(".", ",")
+                except (TypeError, ValueError):
+                    valor = escape(valor)
+            else:
+                # Redondea valores numéricos de anexos para facilitar su lectura.
+                try:
+                    valor = f"{float(valor):.4f}".replace(".", ",")
+                except (TypeError, ValueError):
+                    valor = escape(valor)
+            valores.append(f"<td>{valor}</td>")
+        celdas = "".join(valores)
         cuerpo.append(f"<tr>{celdas}</tr>")
     return (
         f"<details class='result-table'><summary>{escape(titulo)}</summary>"
@@ -104,6 +119,11 @@ def sensibilidad_precio_html() -> str:
         """Formatea un decimal con coma para el informe en español."""
         return f"{float(valor):.{digitos}f}".replace(".", ",")
 
+    def valor_p(valor: str) -> str:
+        """Expresa p-valores pequeños sin redondearlos a cero."""
+        p = float(valor)
+        return "&lt; 0,001" if p < 0.001 else numero(valor, 3)
+
     filas_tabla = []
     for modelo, valores in [("Modelo base", base), ("Modelo + localidad", ampliado)]:
         filas_tabla.append(
@@ -124,6 +144,7 @@ def sensibilidad_precio_html() -> str:
                 f"[{numero(fila['IC95_inferior_porcentaje'], 1)}; "
                 f"{numero(fila['IC95_superior_porcentaje'], 1)}]</td>"
             )
+            celdas.append(f"<td>{valor_p(fila['valor_p'])}</td>")
         efectos_tabla.append(
             f"<tr><td>{escape(etiqueta)}</td>{''.join(celdas)}</tr>"
         )
@@ -141,12 +162,12 @@ def sensibilidad_precio_html() -> str:
 
     return f"""
       <h3>Sensibilidad del modelo de precio a la ubicación</h3>
-      <p>Para atender la sugerencia de incorporar la ubicación, se comparó el modelo original con otro que añade controles categóricos para las 20 localidades disponibles en <code>neighbourhood_cleansed</code>. Ambos se estimaron con los mismos {n_muestra} anuncios y errores estándar agrupados por anfitrión; Chapinero es la categoría de referencia. Esta es una comprobación de sensibilidad: no reemplaza el modelo principal ni permite atribuir causalidad.</p>
+      <p>Como análisis de sensibilidad, se comparó el modelo original con una especificación que incorpora controles categóricos para las 20 localidades registradas en <code>neighbourhood_cleansed</code>. Ambos modelos se estimaron con los mismos {n_muestra} anuncios y errores estándar agrupados por anfitrión; Chapinero es la categoría de referencia. La comparación permite evaluar cuánto cambian las asociaciones principales al controlar por ubicación.</p>
       <table><thead><tr><th>Especificación</th><th>n</th><th>R² ajustado</th><th>AIC</th><th>BIC</th></tr></thead><tbody>{''.join(filas_tabla)}</tbody></table>
       <p>Al incluir localidad, el R² ajustado aumenta en {numero(cambio_r2, 4)}. La asociación estimada para habitación privada pasa de {numero(privada_base, 1)} % a {numero(privada_local, 1)} %, mientras que la de capacidad queda en {numero(capacidad_local, 1)} % por huésped adicional. El cambio indica que la comparación entre tipos de alojamiento depende parcialmente de la composición por localidad; sigue siendo una asociación condicionada a las variables observadas.</p>
-      <table><thead><tr><th>Asociación</th><th>Modelo base, % [IC 95 %]</th><th>Con localidad, % [IC 95 %]</th></tr></thead><tbody>{''.join(efectos_tabla)}</tbody></table>
-      {figura_embebida('comparacion_precio_ubicacion.png','Figura. Comparación de los cambios porcentuales estimados para capacidad y tipo de alojamiento, con y sin controles por localidad; intervalos del 95 % con errores agrupados por anfitrión.')}
-      <p class="small">La comparación se limita a localidad, capacidad y tipo de alojamiento. No incluye barrio, amenidades, calidad del anuncio ni tiempo de respuesta. El VIF reportado en el análisis principal corresponde al modelo sin localidad; no se calculó un VIF para esta especificación ampliada.</p>
+      <table><thead><tr><th>Asociación</th><th>Modelo base, % [IC 95 %]</th><th>p</th><th>Con localidad, % [IC 95 %]</th><th>p</th></tr></thead><tbody>{''.join(efectos_tabla)}</tbody></table>
+      {figura_embebida('comparacion_precio_ubicacion.png','Figura 2. Comparación de los cambios porcentuales estimados para capacidad y tipo de alojamiento, con y sin controles por localidad; intervalos del 95 % con errores agrupados por anfitrión.')}
+      <p class="small">La comparación se limita a localidad, capacidad y tipo de alojamiento. No incluye variables de barrio a una escala más detallada, amenidades, calidad percibida ni tiempo de respuesta. El VIF reportado en el análisis principal corresponde al modelo sin localidad; no se calculó un VIF para esta especificación ampliada.</p>
     """
 
 
@@ -183,7 +204,7 @@ def html_informe(con_codigo: bool) -> str:
     introduccion = """
     <section class="page">
       <h1>1. Planteamiento y objetivos</h1>
-      <p>Los alojamientos publicados en plataformas digitales presentan diferencias de precio, actividad de reseñas y características de anfitrión. Analizar estos resultados con un único modelo no sería adecuado: el precio es continuo, la condición <em>superhost</em> es binaria y las reseñas son conteos no negativos. Por ello, este estudio complementa la regresión lineal de la Unidad 3 con regresión logística y modelos de conteo, dentro del marco de los modelos lineales generalizados. La lectura fundamental de la Unidad 4 presenta estos modelos y cita a Roback y Legler (2021) al explicar máxima verosimilitud y residuos de Poisson; McCullagh y Nelder (1989) se incluye como referencia teórica complementaria, no como autor citado en la lectura (Mendoza Lozano, 2026; McCullagh &amp; Nelder, 1989; Roback &amp; Legler, 2021).</p>
+      <p>Los alojamientos publicados en plataformas digitales presentan diferencias de precio, actividad de reseñas y características de anfitrión. Analizar estos resultados con un único modelo no sería adecuado: el precio es continuo, la condición <em>superhost</em> es binaria y las reseñas son conteos no negativos. Por ello, este estudio complementa la regresión lineal de la Unidad 3 con regresión logística y modelos de conteo. La metodología se apoya en la lectura de la Unidad 4 y se complementa con textos sobre modelos lineales generalizados y su aplicación (Mendoza Lozano, 2026; McCullagh &amp; Nelder, 1989; Roback &amp; Legler, 2021).</p>
       <p><strong>Pregunta general.</strong> ¿Cómo se asocian las características de los anuncios y de los anfitriones con el precio anunciado, la condición <em>superhost</em> y la cantidad de reseñas en Airbnb Bogotá?</p>
       <p><strong>Objetivo general.</strong> Analizar dichas asociaciones mediante modelos lineal, logístico y de conteo, y evaluar el ajuste y las limitaciones de cada especificación.</p>
       <p><strong>Objetivos específicos.</strong></p>
@@ -200,6 +221,14 @@ def html_informe(con_codigo: bool) -> str:
     </section>
     """
 
+    resumen = """
+    <section class="page">
+      <h1>Resumen</h1>
+      <p>Este estudio analiza cómo se asocian las características de los alojamientos y de sus anfitriones con el precio anunciado, la condición <em>superhost</em> y la cantidad de reseñas en Airbnb Bogotá. Se utilizó la captura de Inside Airbnb del 14 de septiembre de 2026. La muestra incluye 18.648 anuncios y, para la regresión logística, 8.110 anfitriones. Se estimó una regresión lineal para el logaritmo del precio, una regresión logística para la condición <em>superhost</em> y modelos Poisson y binomial negativo NB2 para el conteo de reseñas. Como análisis de sensibilidad, se añadieron controles por localidad al modelo de precio. El R² ajustado pasó de 0,3158 a 0,3873 y la asociación estimada de habitación privada cambió de −44,1 % a −37,7 %. El NB2 superó el ajuste de Poisson, aunque en su especificación ampliada predijo 371 ceros menos que los observados. Los resultados describen asociaciones en una captura transversal y no permiten establecer causalidad.</p>
+      <p><strong>Palabras clave:</strong> Airbnb, precio anunciado, regresión lineal, regresión logística, binomial negativa, Bogotá.</p>
+    </section>
+    """
+
     metodologia = """
     <section class="page">
       <h1>2. Metodología</h1>
@@ -207,12 +236,13 @@ def html_informe(con_codigo: bool) -> str:
       <p>La respuesta es el logaritmo natural del precio anunciado por noche. Los predictores son capacidad de huéspedes y tipo de alojamiento, con alojamiento completo como categoría de referencia. El modelo se estimó por mínimos cuadrados ordinarios. Para la inferencia se presentan errores estándar agrupados por anfitrión, dado que un anfitrión puede publicar varios anuncios (Cameron &amp; Miller, 2015).</p>
       <p class="formula">ln(precioᵢ) = β₀ + β₁·capacidadᵢ + β₂·habitación privadaᵢ + εᵢ</p>
       <p>Como análisis de sensibilidad, se estimó una segunda especificación que añade indicadores para las localidades disponibles en <code>neighbourhood_cleansed</code>, con Chapinero como referencia. Se usó la misma muestra en ambas especificaciones y se mantuvo el agrupamiento de errores por anfitrión. Esta comparación permite observar cuánto cambian las asociaciones principales al controlar por ubicación; no se interpretan como efectos causales.</p>
+      <p>Para facilitar la revisión de valores extremos, se identificaron los 20 anuncios con mayor precio y se conservaron en la muestra. No se estimó una regresión robusta tipo M de Huber; por ello, la sensibilidad de los resultados a observaciones extremas no queda evaluada con ese método.</p>
       <h2>Regresión logística: condición superhost</h2>
       <p>La respuesta binaria toma el valor 1 si el anfitrión figura como <em>superhost</em> y 0 en caso contrario. Se usa una observación por anfitrión (n = 8.110). Los predictores resumen su portafolio de anuncios elegibles en la muestra: logaritmo de la cantidad de anuncios, capacidad mediana, mediana de los logaritmos naturales de los precios por anuncio y proporción de alojamientos completos. La regresión logística se estimó por máxima verosimilitud (Mendoza Lozano, 2026; Roback &amp; Legler, 2021). Los coeficientes se exponen como razones de momios (OR, <em>odds ratios</em>). El pseudo-R² y el área bajo la curva ROC (AUC) se reportan como medidas de desempeño distintas del R² lineal; el puntaje de Brier resume el error probabilístico (Brier, 1950; Hosmer et al., 2013; James et al., 2021; McFadden, 1974).</p>
       <p class="formula">logit[P(superhostⱼ = 1)] = α₀ + α₁·ln(1 + anunciosⱼ) + α₂·mediana(capacidadⱼ) + α₃·mediana[ln(precio_anuncio)]ⱼ + α₄·proporción_completoⱼ</p>
       <h2>Modelos de conteo: reseñas</h2>
-      <p>La respuesta principal es <code>number_of_reviews_ltm</code>, cantidad de reseñas registradas para el anuncio durante los 12 meses previos a la captura; no mide reservas efectivas ni huéspedes. El modelo de Poisson se estimó como referencia, con enlace logarítmico, y se comparó con la binomial negativa NB2 por máxima verosimilitud. En esta parametrización, si μ es la media condicional y α &gt; 0 el parámetro de dispersión, la varianza es μ + αμ²; esto permite que la varianza crezca más rápido que la media, a diferencia del supuesto de igualdad media-varianza de Poisson (Cameron &amp; Trivedi, 2013). Los errores estándar se agrupan por anfitrión. La especificación ampliada añade barrio y log(1 + mínimo de noches), con Chapinero como referencia. Los coeficientes exponenciados se interpretan como razones de tasas de incidencia (IRR, <em>incidence rate ratios</em>).</p>
-      <p class="formula">log[E(reseñasᵢ | Xᵢ)] = γ₀ + γ₁·tipoᵢ + γ₂·capacidadᵢ + γ₃·ln(precioᵢ) + γ₄·barrioᵢ + γ₅·ln(1 + mínimo_nochesᵢ)</p>
+      <p>La respuesta principal es <code>number_of_reviews_ltm</code>, cantidad de reseñas registradas para el anuncio durante los 12 meses previos a la captura; no mide reservas efectivas ni huéspedes. El modelo de Poisson se estimó como referencia, con enlace logarítmico, y se comparó con la binomial negativa NB2 por máxima verosimilitud. En esta parametrización, si μ es la media condicional y α &gt; 0 el parámetro de dispersión, la varianza es μ + αμ²; esto permite que la varianza crezca más rápido que la media, a diferencia del supuesto de igualdad media-varianza de Poisson (Cameron &amp; Trivedi, 2013). Los errores estándar se agrupan por anfitrión. La especificación ampliada añade localidad y log(1 + mínimo de noches), con Chapinero como referencia. Los coeficientes exponenciados se interpretan como razones de tasas de incidencia (IRR, <em>incidence rate ratios</em>).</p>
+      <p class="formula">log[E(reseñasᵢ | Xᵢ)] = γ₀ + γ₁·tipoᵢ + γ₂·capacidadᵢ + γ₃·ln(precioᵢ) + γ₄·localidadᵢ + γ₅·ln(1 + mínimo_nochesᵢ)</p>
       <p>Se compararon el criterio de información de Akaike (AIC) y el criterio de información bayesiano (BIC) sobre muestras equivalentes. En ambos, valores menores indican mejor ajuste relativo al penalizar la complejidad, pero no prueban causalidad ni sustituyen el análisis de residuos (Akaike, 1974). También se revisaron la dispersión de Pearson, el número de ceros observado y esperado, residuos cuantílicos y calibración por deciles.</p>
       <p>El factor de inflación de la varianza (VIF) se calculó para los predictores del modelo lineal de precio, del modelo logístico y del Poisson base. No se recalculó para el NB2 ampliado, por lo que el resultado del VIF no debe extenderse a esa especificación.</p>
     </section>
@@ -269,7 +299,7 @@ def html_informe(con_codigo: bool) -> str:
     </section>
 
     <section class="page">
-      <h1>3. Resultados (continuación)</h1>
+      <h1>3. Resultados: condición superhost</h1>
       <h2>Condición superhost</h2>
       <p>De los 8.110 anfitriones, 2.537 (31,3 %) figuran como <em>superhost</em>. El pseudo-R² de McFadden fue 0,064, el área bajo la curva ROC (AUC) 0,666 y el puntaje de Brier 0,200; AIC = 9.443,35 y BIC = 9.478,36. Los factores de inflación de la varianza (VIF) estuvieron entre 1,02 y 1,63. Estas medidas indican discriminación modesta, no un R² lineal.</p>
       <p>Como referencia, un modelo sin predictores que asignara a todos los anfitriones la prevalencia observada (31,3 %) tendría un Brier de aproximadamente 0,215. El 0,200 del modelo es menor en cerca de 6,9 %, una mejora modesta en esta misma muestra; no es una validación fuera de muestra.</p>
@@ -285,7 +315,7 @@ def html_informe(con_codigo: bool) -> str:
     </section>
 
     <section class="page">
-      <h1>3. Resultados (continuación)</h1>
+      <h1>3. Resultados: modelos de reseñas</h1>
       <h2>Reseñas: Poisson y binomial negativa</h2>
       <p>En los 18.648 anuncios, el conteo de reseñas anuales tiene media 10,11, varianza 390,23 y 6.303 ceros. La razón varianza/media es 38,61. Poisson presenta dispersión Pearson/gl = 37,21 y predice aproximadamente 31 ceros; por tanto, no representa adecuadamente la variabilidad observada. Los errores agrupados por anfitrión no eliminan este problema.</p>
       <table><thead><tr><th>Modelo</th><th>n</th><th>AIC</th><th>BIC</th><th>Dispersión Pearson/gl</th><th>Ceros predichos (observados: 6.303)</th></tr></thead><tbody>
@@ -300,31 +330,32 @@ def html_informe(con_codigo: bool) -> str:
       </tbody></table>
       <p>El NB2 ampliado predice unos 371 ceros menos que los 6.303 observados. Aunque mejora AIC/BIC y la calibración de las medias por deciles, su dispersión residual aumenta levemente y persiste la subestimación de ceros. La respuesta representa reseñas registradas, no reservas efectivas.</p>
       <p>La diferencia de ceros sugiere evaluar en una futura extensión modelos de inflación de ceros, como la binomial negativa inflada en ceros (ZINB), que combina un proceso para ceros adicionales con una distribución de conteo. Esta alternativa no se ajustó aquí y no se adopta automáticamente: requeriría una justificación sustantiva de ceros estructurales y una comparación diagnóstica formal (Cameron &amp; Trivedi, 2013).</p>
-      {tabla_csv('coeficientes_nb2_ampliado.csv','Coeficientes completos de NB2 ampliado (incluye efectos de barrio)', [('termino','Término'),('coeficiente_log','β'),('error_estandar_agrupado','EE agrupado'),('valor_p','p'),('IC95_inferior_log','IC 95 % inf.'),('IC95_superior_log','IC 95 % sup.'),('IRR','IRR'),('IC95_inferior_IRR','IC 95 % IRR inf.'),('IC95_superior_IRR','IC 95 % IRR sup.')])}
-      {figura_embebida('comparacion_calibracion_nb2.png','Figura 2. Calibración por deciles del NB2 base y ampliado. La línea diagonal representa igualdad entre media observada y predicha.')}
+      {tabla_csv('coeficientes_nb2_ampliado.csv','Coeficientes completos de NB2 ampliado (incluye efectos de localidad)', [('termino','Término'),('coeficiente_log','β'),('error_estandar_agrupado','EE agrupado'),('valor_p','p'),('IC95_inferior_log','IC 95 % inf.'),('IC95_superior_log','IC 95 % sup.'),('IRR','IRR'),('IC95_inferior_IRR','IC 95 % IRR inf.'),('IC95_superior_IRR','IC 95 % IRR sup.')])}
+      {figura_embebida('comparacion_calibracion_nb2.png','Figura 3. Calibración por deciles del NB2 base y ampliado. La línea diagonal representa igualdad entre media observada y predicha.')}
     </section>
 
     <section class="page">
       <h1>4. Discusión y evaluación</h1>
       <h2>Interpretación de los resultados</h2>
       <p>La asociación positiva entre capacidad y precio, y la diferencia entre alojamientos completos y habitaciones privadas, son coherentes con estudios sobre determinantes del precio de Airbnb que consideran atributos y tipo de anuncio (Toader et al., 2022). La comparación es cualitativa: el estudio de Toader y colegas analiza Cluj-Napoca con otra metodología y no permite transferir magnitudes a Bogotá. Al controlar por localidad, la diferencia estimada para habitaciones privadas se atenúa de −44,1 % a −37,7 % y el R² ajustado aumenta de 0,3158 a 0,3873. Esto sugiere que parte de la diferencia inicial se relaciona con la composición por localidad; permanecen posibles factores omitidos, como amenidades y calidad del anuncio.</p>
-      <p>Para el conteo de reseñas, los resultados muestran por qué no basta con ajustar Poisson cuando la varianza supera ampliamente la media. La binomial negativa es una alternativa estándar para conteos sobredispersos (Cameron &amp; Trivedi, 2013). Biswas, Sengupta y Chatterjee (2020) también comparan modelos de conteo, incluida la binomial negativa, para estudiar reseñas de Airbnb en diez ciudades; la coincidencia es metodológica, aunque su muestra, periodo y definición del conteo no son idénticos. Agregar ubicación y mínimo de noches mejora AIC/BIC y la calibración promedio; aun así, el NB2 ampliado predice 5.932 ceros frente a 6.303 observados, una diferencia de aproximadamente 371. Este residuo de ceros justifica explorar en otro análisis un modelo binomial negativo con inflación de ceros (ZINB), que representa por separado el proceso de ceros y el de conteos positivos; aquí no se estimó y no se afirma que vaya a resolverlo.</p>
+      <p>Para el conteo de reseñas, los resultados muestran por qué no basta con ajustar Poisson cuando la varianza supera ampliamente la media. La binomial negativa es una alternativa estándar para conteos sobredispersos (Cameron &amp; Trivedi, 2013). Biswas, Sengupta y Chatterjee (2020) también comparan modelos de conteo, incluida la binomial negativa, para estudiar reseñas de Airbnb en diez ciudades; la coincidencia es metodológica, aunque su muestra, periodo y definición del conteo no son idénticos. Agregar localidad y mínimo de noches mejora AIC/BIC y la calibración promedio; aun así, el NB2 ampliado predice 5.932 ceros frente a 6.303 observados, una diferencia de aproximadamente 371. Este residuo de ceros justifica explorar en otro análisis un modelo binomial negativo con inflación de ceros (ZINB), que representa por separado el proceso de ceros y el de conteos positivos; aquí no se estimó y no se afirma que vaya a resolverlo.</p>
       <p>La condición <em>superhost</em> se analiza a nivel del anfitrión para evitar repetir la respuesta en cada anuncio. Gunter (2018) encuentra en San Francisco y el área de la bahía que las calificaciones excelentes y la condición de proveedor comercial se relacionan con la condición superhost. Esto ofrece un contraste conceptual para nuestras asociaciones con el tamaño y composición del portafolio, pero los predictores y el contexto geográfico son distintos. La clasificación con umbral 0,5 tiene sensibilidad baja, por lo que no se recomienda describir el modelo como predictor operativo. Los OR son asociaciones condicionales y no representan cambios directos en probabilidad.</p>
       <h2>Diagnósticos</h2>
       <p>Para la regresión lineal, la heterocedasticidad y las desviaciones de normalidad aconsejan cautela en la inferencia clásica; los errores se agruparon por anfitrión para considerar la dependencia de anuncios del mismo host (Cameron &amp; Miller, 2015). Los VIF fueron 1,068 en el modelo lineal, de 1,02 a 1,63 en el logístico y de 1,24 a 1,46 en Poisson base; no se recalcularon para el NB2 ampliado. En la logística también se revisaron discriminación y Brier. Para los conteos se reportaron dispersión, ceros, AIC/BIC y calibración. Ningún indicador aislado valida un modelo: deben leerse en conjunto con la pregunta, la selección de muestra y los residuos (Mendoza Lozano, 2026; Roback &amp; Legler, 2021).</p>
-      {figura_embebida('diagnosticos_binomial_negativa_resenas.png','Figura 3. Diagnósticos del NB2 base: residuos cuantílicos, gráfico Q-Q y calibración de medias y ceros por deciles.')}
+      {figura_embebida('diagnosticos_binomial_negativa_resenas.png','Figura 4. Diagnósticos del NB2 base: residuos cuantílicos, gráfico Q-Q y calibración de medias y ceros por deciles.')}
     </section>
 
     <section class="page">
       <h1>5. Conclusiones y limitaciones</h1>
       <ol>
-        <li><strong>Precio.</strong> Mayor capacidad se asocia con mayor precio anunciado y una habitación privada con menor precio que un alojamiento completo. Al incluir localidad, la asociación estimada de habitación privada se reduce en magnitud (de −44,1 % a −37,7 %) y el R² ajustado aumenta de 0,3158 a 0,3873. La sensibilidad muestra que la ubicación importa para la comparación; el análisis aún omite atributos como amenidades y calidad específica del anuncio.</li>
-        <li><strong>Superhost.</strong> Algunas características resumidas del portafolio se asocian con la condición superhost. La discriminación global es modesta y la sensibilidad al umbral 0,5 baja; no se propone usarlo para clasificar decisiones reales.</li>
-        <li><strong>Reseñas.</strong> Poisson simple es inadecuado por sobredispersión y exceso de ceros. NB2 mejora el ajuste, y añadir barrio y mínimo de noches reduce AIC/BIC y mejora la calibración de medias; sin embargo, el modelo ampliado predice alrededor de 371 ceros menos que los observados. La ZINB queda como posible extensión para contrastar, no como solución ya demostrada.</li>
+        <li><strong>Precio.</strong> Mayor capacidad se asocia con mayor precio anunciado y una habitación privada con menor precio que un alojamiento completo. Al incluir localidad, la asociación estimada de habitación privada se reduce en magnitud (de −44,1 % a −37,7 %) y el R² ajustado aumenta de 0,3158 a 0,3873. La sensibilidad muestra que la ubicación modifica la comparación, en línea con la relevancia de los atributos del anuncio descrita por Toader et al. (2022); aún se omiten amenidades y calidad específica.</li>
+        <li><strong>Superhost.</strong> Algunas características resumidas del portafolio se asocian con la condición superhost, aunque la discriminación es modesta y la sensibilidad al umbral 0,5 baja. Este resultado ofrece un contraste contextual con los factores de anfitrión descritos por Gunter (2018), pero no respalda usar el modelo para clasificar decisiones reales.</li>
+        <li><strong>Reseñas.</strong> Poisson simple es inadecuado por sobredispersión y exceso de ceros. NB2 mejora el ajuste, y añadir localidad y mínimo de noches reduce AIC/BIC; sin embargo, el modelo ampliado predice alrededor de 371 ceros menos que los observados. Esto coincide con la utilidad de la binomial negativa para conteos sobredispersos (Cameron &amp; Trivedi, 2013); la ZINB queda como posible extensión, no como solución ya demostrada.</li>
+        <li><strong>Diagnósticos y sensibilidad.</strong> Los errores agrupados consideran la dependencia entre anuncios de un mismo anfitrión, pero no eliminan la heterocedasticidad, las desviaciones de normalidad ni la posible influencia de valores extremos. Este alcance es coherente con las recomendaciones de inferencia agrupada de Cameron y Miller (2015). La lista de precios extremos y una regresión robusta M deben analizarse en una extensión posterior.</li>
       </ol>
       <h2>Alcance</h2>
       <p>El análisis es observacional, transversal y limitado a anuncios de Bogotá en una captura de septiembre de 2026. Los coeficientes muestran asociaciones, no efectos causales ni resultados generalizables automáticamente a otros periodos o ciudades. Las características, el precio, la disponibilidad y las reseñas pueden estar relacionadas simultáneamente. La duración exacta de exposición de cada anuncio a reseñas durante el año no está medida de forma completa; por ello, el conteo anual puede favorecer anuncios activos durante más tiempo. La logística usa una fila por anfitrión; los modelos por anuncio permiten dependencia dentro del anfitrión mediante errores agrupados, pero la posible dependencia por ubicación no fue modelada con efectos agrupados.</p>
-      <p>Como rutas de mejora se recomienda comprobar un modelo de dos partes para la presencia y cantidad de reseñas, enriquecer variables de ubicación y atributos del anuncio, y validar estabilidad en otra captura temporal. El modelo ampliado se presenta como la mejor alternativa evaluada dentro de este análisis, no como especificación definitiva.</p>
+      <p>Como rutas de mejora se recomienda comprobar un modelo de dos partes para la presencia y cantidad de reseñas, estimar una regresión robusta tipo M como sensibilidad a valores extremos (Huber, 1981), y enriquecer el análisis con amenidades, calificaciones y tiempo de respuesta de los anfitriones. También conviene validar la estabilidad en otra captura temporal. El modelo ampliado se presenta como la mejor alternativa evaluada dentro de este análisis, no como especificación definitiva.</p>
       <p class="small">Todos los efectos se interpretan como asociaciones condicionadas a las variables incluidas. Los modelos no autorizan conclusiones causales.</p>
     </section>
     """
@@ -340,6 +371,7 @@ def html_informe(con_codigo: bool) -> str:
         <li>Cameron, A. C., &amp; Trivedi, P. K. (2013). <em>Regression analysis of count data</em> (2nd ed.). Cambridge University Press. <a href="https://www.cambridge.org/core/books/regression-analysis-of-count-data/2AB83B406C5798030F7C91ECC99B1BE4">Cambridge University Press</a>.</li>
         <li>Gunter, U. (2018). What makes an Airbnb host a superhost? Empirical evidence from San Francisco and the Bay Area. <em>Tourism Management, 64</em>, 26–37. <a href="https://doi.org/10.1016/j.tourman.2017.11.003">https://doi.org/10.1016/j.tourman.2017.11.003</a></li>
         <li>Hosmer, D. W., Lemeshow, S., &amp; Sturdivant, R. X. (2013). <em>Applied logistic regression</em> (3rd ed.). Wiley.</li>
+        <li>Huber, P. J. (1981). <em>Robust statistics</em>. John Wiley &amp; Sons.</li>
         <li>Inside Airbnb. (2026). <em>Bogotá: detailed listings, September 14, 2026</em> [Data set]. <a href="https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz">https://data.insideairbnb.com/colombia/dc/bogot%C3%A1/2026-09-14/data/listings.csv.gz</a></li>
         <li>James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2021). <em>An introduction to statistical learning: With applications in R</em> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-1-0716-1418-1">https://doi.org/10.1007/978-1-0716-1418-1</a></li>
         <li>McCullagh, P., &amp; Nelder, J. A. (1989). <em>Generalized linear models</em> (2nd ed.). Chapman &amp; Hall.</li>
@@ -381,7 +413,7 @@ def html_informe(con_codigo: bool) -> str:
         "<!doctype html><html lang='es'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         f"<title>{title} — {note}</title><style>{css}</style></head><body><main>"
-        + portada + introduccion + metodologia + resultados + referencias + codigo
+        + portada + resumen + introduccion + metodologia + resultados + referencias + codigo
         + "</main></body></html>"
     )
 

@@ -12,6 +12,7 @@ import pandas as pd
 
 
 def main() -> None:
+    # Localiza el proyecto y comprueba que ya existe la tabla del modelo agrupado.
     proyecto = Path(__file__).resolve().parent.parent
     archivo = proyecto / "data" / "processed" / "comparacion_errores_estandar.csv"
     if not archivo.is_file():
@@ -20,6 +21,7 @@ def main() -> None:
             "Ejecuta antes 05_comparar_errores_estandar.py."
         )
 
+    # Carga resultados y conserva los dos predictores, sin mostrar el intercepto.
     datos = pd.read_csv(archivo)
     datos = datos[
         (datos["metodo_error_estandar"] == "Agrupado por anfitrión")
@@ -34,6 +36,7 @@ def main() -> None:
             return "Habitación privada\nvs. alojamiento completo"
         return "Por huésped adicional\nde capacidad"
 
+    # Traduce los nombres técnicos a rótulos comprensibles para la figura.
     datos["etiqueta"] = datos["termino"].map(etiqueta)
     orden = ["Por huésped adicional\nde capacidad",
              "Habitación privada\nvs. alojamiento completo"]
@@ -49,6 +52,7 @@ def main() -> None:
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
 
+    # Dibuja cada estimación y su intervalo de confianza del 95 %.
     for i, fila in datos.iterrows():
         punto = fila["cambio_porcentual"]
         inferior = fila["IC95_inferior_porcentaje"]
@@ -102,6 +106,7 @@ def main() -> None:
     )
     fig.subplots_adjust(left=0.29, right=0.96, top=0.82, bottom=0.20)
 
+    # Guarda la figura de forma reproducible dentro de la carpeta del proyecto.
     carpeta = proyecto / "figuras"
     carpeta.mkdir(parents=True, exist_ok=True)
     destino = carpeta / "coeficientes_agrupados_anfitrion.png"

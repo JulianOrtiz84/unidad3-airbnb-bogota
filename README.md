@@ -59,6 +59,8 @@ La unidad de análisis depende del modelo: cada anuncio aporta una fila a los mo
 
 Los diagnósticos, intervalos de confianza, errores estándar, valores p y tablas completas están en los informes HTML. El VIF se calculó para el modelo lineal principal, el logístico y el Poisson base; no se calculó para los modelos ampliados de precio ni NB2.
 
+La preparación exporta los 20 precios más altos para inspección; no se eliminaron anuncios por ser extremos ni se estimó una regresión robusta tipo M de Huber. Esta comparación queda como posible análisis complementario. Amenidades, calificaciones y tiempos de respuesta tampoco se incorporaron a los modelos actuales.
+
 ## Informes y material
 
 - [Informe de Unidad 4 sin código](informes/U4_Informe_Grupo_Airbnb_sin_codigo.html)
