@@ -43,6 +43,7 @@ python scripts/13_modelo_poisson_resenas.py
 python scripts/14_comparar_poisson_binomial_negativa.py
 python scripts/15_diagnosticos_binomial_negativa.py
 python scripts/16_comparar_nb2_ubicacion_estancia.py
+python scripts/18_comparar_precio_con_ubicacion.py
 python scripts/17_generar_informes_unidad4.py
 ```
 
@@ -52,11 +53,11 @@ La unidad de análisis depende del modelo: cada anuncio aporta una fila a los mo
 
 ## Resultados principales
 
-- **Precio:** n = 18.648 y R² ajustado = 0,3158. Un huésped adicional de capacidad se asocia con un precio estimado 12,1 % mayor; una habitación privada, con un precio 44,1 % menor que un alojamiento completo, manteniendo constante la capacidad. Los errores estándar se agrupan por anfitrión.
+- **Precio:** en el modelo principal (n = 18.648), R² ajustado = 0,3158. Un huésped adicional de capacidad se asocia con un precio estimado 12,1 % mayor; una habitación privada, con un precio 44,1 % menor que un alojamiento completo, manteniendo constante la capacidad. Como análisis de sensibilidad, al añadir controles por las 20 localidades el R² ajustado sube a 0,3873; la asociación de habitación privada cambia a −37,7 % y la de capacidad a +13,1 %. Ambos modelos usan la misma muestra y errores estándar agrupados por anfitrión. Los resultados describen asociaciones.
 - **Superhost:** n = 8.110 anfitriones; prevalencia = 31,3 %, AUC = 0,666 y Brier = 0,200. El Brier de referencia que predice la prevalencia a todos es 0,215. La comparación es dentro de la muestra y el desempeño es modesto.
 - **Reseñas:** `number_of_reviews_ltm` cuenta reseñas registradas en los 12 meses previos a la captura; no mide reservas. Poisson presenta dispersión Pearson/gl = 37,21. NB2 mejora el ajuste relativo. En la comparación ampliada, hecha sobre 18.641 anuncios, añadir ubicación y mínimo de noches reduce AIC de 112.561 a 107.543, pero el modelo predice cerca de 371 ceros menos que los 6.303 observados. ZINB se plantea como una extensión posible; no se estimó.
 
-Los diagnósticos, intervalos de confianza, errores estándar, valores p y tablas completas están en los informes HTML. El VIF se calculó para el modelo lineal, el logístico y el Poisson base, no para el NB2 ampliado.
+Los diagnósticos, intervalos de confianza, errores estándar, valores p y tablas completas están en los informes HTML. El VIF se calculó para el modelo lineal principal, el logístico y el Poisson base; no se calculó para los modelos ampliados de precio ni NB2.
 
 ## Informes y material
 
